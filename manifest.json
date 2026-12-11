@@ -1,15 +1,15 @@
 {
   "name": "甜品小工坊",
   "short_name": "甜品小工坊",
-  "description": "",
-  "start_url": "/-/",
-  "scope": "/-/",
+  "description": "甜品小工坊应用",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "/-/icon.png",
+      "src": "./sundae-01.png",
       "sizes": "512x512",
       "type": "image/png"
     }
