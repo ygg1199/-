@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>甜筒工坊 · 定制冰激凌点单</title>
+  <style>
+    :root {
+      --bg: #fff9f5;
+      --card: #ffffff;
+      --text: #231f20;
+      --muted: #7a7275;
+      --accent: #ff6b8b;
+      --accent-soft: #ffe4eb;
+      --shadow: 0 12px 32px rgba(35, 31, 32, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #fff0f4, var(--bg) 55%, #f7f4ff);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 48px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(18px);
+      border-radius: 32px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .badge {
+      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* 实时预览舞台 */
+    .stage {
+      background: linear-gradient(145deg, #fff5f8, #f4f7ff);
+      border-radius: 24px;
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 24px;
+      border: 1px solid rgba(255, 107, 139, 0.12);
+    }
+
+    .ice-cream-visual {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.5s var(--ease);
+    }
+
+    .scoop {
+      width: 104px;
+      height: 84px;
+      border-radius: 52px 52px 26px 26px;
+      background: #ffd6e0;
+      box-shadow: inset -8px -8px 16px rgba(0, 0, 0, 0.08), 0 8px 18px rgba(0, 0, 0, 0.08);
+      transition: background 0.45s var(--ease), transform 0.4s var(--ease);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      z-index: 2;
+    }
+
+    .scoop.pop {
+      transform: scale(1.08) translateY(-4px);
+    }
+
+    .cone {
+      width: 0;
+      height: 0;
+      border-left: 42px solid transparent;
+      border-right: 42px solid transparent;
+      border-top: 78px solid #e6a663;
+      margin-top: -10px;
+      filter: drop-shadow(0 6px 10px rgba(166, 104, 42, 0.2));
+      transition: border-top-color 0.4s var(--ease);
+      z-index: 1;
+    }
+
+    .preview-label {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+      transition: all 0.35s var(--ease);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      background: var(--card);
+      border: 1.5px solid #f0ecee;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.25s var(--ease), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .option-btn:active {
+      transform: scale(0.97);
+    }
+
+    .option-btn.active {
+      border-color: var(--accent);
+      background: #fff7f9;
+      box-shadow: 0 6px 18px rgba(255, 107, 139, 0.14);
+    }
+
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .opt-name {
+      font-size: 14px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .opt-price {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toppings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1.5px solid #f0ecee;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 8px;
+    }
+
+    .price-box .label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .price-box .total {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .order-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #ff6b8b, #ff8e72);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 15px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(255, 107, 139, 0.35);
+      transition: transform 0.25s var(--ease), box-shadow 0.25s ease;
+    }
+
+    .order-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(255, 107, 139, 0.42);
+    }
+
+    .order-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 弹窗提示 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 18, 0.35);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 99;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 28px;
+      padding: 24px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      animation: popIn 0.35s var(--ease);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal h3 { margin-bottom: 8px; font-size: 18px; }
+    .modal p { font-size: 14px; color: var(--muted); margin-bottom: 18px; line-height: 1.5; }
+    .modal button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 16px;
+      border: none;
+      background: var(--text);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">🍨 甜筒工坊</div>
+      <div class="badge">丝滑定制体验</div>
+    </header>
+
+    <div class="stage">
+      <div class="ice-cream-visual" id="visual">
+        <div class="scoop" id="scoop">🍓</div>
+        <div class="cone" id="cone"></div>
+      </div>
+      <div class="preview-label" id="previewText">白桃乌龙 · 华夫脆筒</div>
+    </div>
+
+    <div class="section-title">
+      <span>1. 选择冰激凌口味</span>
+      <span>单选</span>
+    </div>
+    <div class="grid" id="flavors"></div>
+
+    <div class="section-title">
+      <span>2. 选择脆筒 / 杯型</span>
+      <span>单选</span>
+    </div>
+    <div class="grid" id="bases"></div>
+
+    <div class="section-title">
+      <span>3. 自由加料</span>
+      <span>可多选</span>
+    </div>
+    <div class="toppings" id="toppings"></div>
+
+    <div class="footer">
+      <div class="price-box">
+        <div class="label">预估合计</div>
+        <div class="total" id="totalPrice">¥18</div>
+      </div>
+      <button class="order-btn" id="orderBtn">立即生成定制单</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h3>✨ 定制单已生成</h3>
+      <p id="modalDetail"></p>
+      <button id="closeModal">继续搭配</button>
+    </div>
+  </div>
+
+  <script>
+    const FLAVORS = [
+      { id: 'peach', name: '白桃乌龙', price: 18, color: '#ffc2d1', emoji: '🍑' },
+      { id: 'matcha', name: '宇治抹茶', price: 20, color: '#b7e4c7', emoji: '🍵' },
+      { id: 'choco', name: '海盐黑巧', price: 21, color: '#b08968', emoji: '🍫' },
+      { id: 'vanilla', name: '香草豆荚', price: 16, color: '#fff3b0', emoji: '🍨' }
+    ];
+
+    const BASES = [
+      { id: 'waffle', name: '华夫脆筒', price: 0, coneColor: '#e6a663' },
+      { id: 'choco-cone', name: '巧克力脆筒', price: 3, coneColor: '#6f4518' }
+    ];
+
+    const TOPPINGS = [
+      { id: 'nuts', name: '烤开心果碎', price: 4 },
+      { id: 'mochi', name: 'Q弹小麻薯', price: 3 },
+      { id: 'cookie', name: '奥利奥饼干碎', price: 3 },
+      { id: 'honey', name: '洋槐蜜淋酱', price: 2 }
+    ];
+
+    let state = {
+      flavor: FLAVORS[0],
+      base: BASES[0],
+      toppings: new Set()
+    };
+
+    const flavorsEl = document.getElementById('flavors');
+    const basesEl = document.getElementById('bases');
+    const toppingsEl = document.getElementById('toppings');
+    const scoopEl = document.getElementById('scoop');
+    const coneEl = document.getElementById('cone');
+    const previewTextEl = document.getElementById('previewText');
+    const totalPriceEl = document.getElementById('totalPrice');
+
+    function renderOptions() {
+      flavorsEl.innerHTML = FLAVORS.map(f => `
+        <button class="option-btn ${state.flavor.id === f.id ? 'active' : ''}" data-flavor="${f.id}">
+          <span class="dot" style="background:${f.color}"></span>
+          <span>
+            <span class="opt-name">${f.name}</span>
+            <span class="opt-price">¥${f.price}</span>
+          </span>
+        </button>
+      `).join('');
+
+      basesEl.innerHTML = BASES.map(b => `
+        <button class="option-btn ${state.base.id === b.id ? 'active' : ''}" data-base="${b.id}">
+          <span class="dot" style="background:${b.coneColor}"></span>
+          <span>
+            <span class="opt-name">${b.name}</span>
+            <span class="opt-price">${b.price === 0 ? '包含' : '+¥' + b.price}</span>
+          </span>
+        </button>
+      `).join('');
+
+      toppingsEl.innerHTML = TOPPINGS.map(t => `
+        <button class="chip ${state.toppings.has(t.id) ? 'active' : ''}" data-topping="${t.id}">
+          ${t.name} +¥${t.price}
+        </button>
+      `).join('');
+
+      bindEvents();
+      updatePreview();
+    }
+
+    function updatePreview() {
+      scoopEl.style.background = state.flavor.color;
+      scoopEl.textContent = state.flavor.emoji;
+      scoopEl.classList.remove('pop');
+      void scoopEl.offsetWidth;
+      scoopEl.classList.add('pop');
+
+      coneEl.style.borderTopColor = state.base.coneColor;
+
+      const selectedToppings = TOPPINGS.filter(t => state.toppings.has(t.id));
+      const topText = selectedToppings.length
+        ? ' · 加 ' + selectedToppings.map(t => t.name).join('、')
+        : '';
+      previewTextEl.textContent = `${state.flavor.name} · ${state.base.name}${topText}`;
+
+      const total =
+        state.flavor.price +
+        state.base.price +
+        selectedToppings.reduce((sum, t) => sum + t.price, 0);
+      totalPriceEl.textContent = `¥${total}`;
+    }
+
+    function bindEvents() {
+      flavorsEl.querySelectorAll('[data-flavor]').forEach(btn => {
+        btn.onclick = () => {
+          state.flavor = FLAVORS.find(f => f.id === btn.dataset.flavor);
+          renderOptions();
+        };
+      });
+
+      basesEl.querySelectorAll('[data-base]').forEach(btn => {
+        btn.onclick = () => {
+          state.base = BASES.find(b => b.id === btn.dataset.base);
+          renderOptions();
+        };
+      });
+
+      toppingsEl.querySelectorAll('[data-topping]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.topping;
+          if (state.toppings.has(id)) state.toppings.delete(id);
+          else state.toppings.add(id);
+          renderOptions();
+        };
+      });
+    }
+
+    const modal = document.getElementById('modal');
+    const modalDetail = document.getElementById('modalDetail');
+
+    document.getElementById('orderBtn').onclick = () => {
+      modalDetail.textContent = `${previewTextEl.textContent}，合计 ${totalPriceEl.textContent}。`;
+      modal.classList.add('show');
+    };
+
+    document.getElementById('closeModal').onclick = () => {
+      modal.classList.remove('show');
+    };
+
+    renderOptions();
+  </script>
+</body>
+</html>
