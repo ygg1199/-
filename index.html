@@ -37,12 +37,13 @@
     .opt-fade {
       transition: opacity 0.18s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
-    /* 商品色调：饱和度降低一点，明度高一点 */
+    /* 商品色调：饱和度降低一点，明度高一点，不额外叠加白色块 */
     .product-tone {
       filter: saturate(0.84) brightness(1.1) contrast(1.06);
     }
+    /* 四周飞溅小组件：颜色深一点、饱和度高一点 */
     .splash-tone {
-      filter: saturate(0.72) brightness(1.14) contrast(1.04);
+      filter: saturate(1.12) brightness(0.96) contrast(1.06);
     }
     /* 大圆形向四周模糊散开的柔和白光 */
     .sundae-circle-glow {
@@ -162,7 +163,7 @@
         description: '草莓树莓双重果酱基底，搭配新鲜草莓切片、树莓、粉色心形曲奇、粉色马卡龙与条纹蛋卷。',
         imageUrl: './sundae-01.png',
         accent: 'berry',
-        colors: { top: '#FFB3C4', bottom: '#EE859B', sauce: '#E0637E', macaron: '#FFA1B5', fruit: '#EB6B83', wafer: '#F5B887' },
+        colors: { top: '#FFB3C4', bottom: '#EE859B', sauce: '#D94B6A', macaron: '#F27E98', fruit: '#DF4865', wafer: '#E59B62' },
       },
       {
         id: '02',
@@ -174,7 +175,7 @@
         description: '香浓芒果与生椰乳分层基底，铺满大块鲜切芒果丁与脆嫩椰肉条，点缀黄色马卡龙、可可蛋卷与彩色糖针奶油。',
         imageUrl: './sundae-02.png',
         accent: 'mango',
-        colors: { top: '#F9DC92', bottom: '#FAF8F5', sauce: '#F2A94E', macaron: '#F6CF76', fruit: '#F5B256', wafer: '#9B7B62' },
+        colors: { top: '#F9DC92', bottom: '#FAF8F5', sauce: '#E8922E', macaron: '#F2BE49', fruit: '#F09B28', wafer: '#85644B' },
       },
       {
         id: '03',
@@ -186,7 +187,7 @@
         description: '香草草莓双拼基底，夹入香脆谷物燕麦脆与浓醇巧克力酱，顶饰整颗鲜草莓、海盐蓝马卡龙与黄油苏打饼干。',
         imageUrl: './sundae-03.png',
         accent: 'berry',
-        colors: { top: '#F6C2CC', bottom: '#FCF9F2', sauce: '#7C625E', macaron: '#A4D4E8', fruit: '#EB6B83', wafer: '#EED394' },
+        colors: { top: '#F6C2CC', bottom: '#FCF9F2', sauce: '#6B4E4A', macaron: '#76BAD9', fruit: '#DF4865', wafer: '#E0BC68' },
       },
       {
         id: '04',
@@ -198,7 +199,7 @@
         description: '双重黑巧克力冰淇淋基底，夹层铺满奥利奥饼干碎，顶饰多汁黑樱桃、整块奥利奥、可可马卡龙与巧克力淋酱。',
         imageUrl: './sundae-04.png',
         accent: 'cherry',
-        colors: { top: '#8A675A', bottom: '#76564A', sauce: '#5C4239', macaron: '#A88678', fruit: '#B85468', wafer: '#626678' },
+        colors: { top: '#8A675A', bottom: '#76564A', sauce: '#4A3128', macaron: '#8F6A5B', fruit: '#9E384E', wafer: '#4E5266' },
       },
       {
         id: '05',
@@ -210,7 +211,7 @@
         description: '热带芒果奶冻基底，融入香脆焦糖谷物层，顶饰法式蜂窝焦糖脆片、橙色马卡龙、大块芒果果肉与宽片椰肉椰蓉。',
         imageUrl: './sundae-05.png',
         accent: 'mango',
-        colors: { top: '#F7C86B', bottom: '#F1AE6B', sauce: '#D98C4A', macaron: '#F39E5C', fruit: '#F8CE78', wafer: '#E5BC8A' },
+        colors: { top: '#F7C86B', bottom: '#F1AE6B', sauce: '#C97530', macaron: '#E88338', fruit: '#F3B43A', wafer: '#D49E5E' },
       },
       {
         id: '06',
@@ -222,7 +223,7 @@
         description: '浓郁生巧冰淇淋基底，夹入爆汁新鲜蓝莓果肉，铺满厚切黑巧克力薄片碎，顶饰可可威化棒、可可粉奶油与焦糖马卡龙。',
         imageUrl: './sundae-06.png',
         accent: 'blueberry',
-        colors: { top: '#785E59', bottom: '#8F7368', sauce: '#5E4743', macaron: '#D1A57E', fruit: '#7C96E6', wafer: '#9B7B62' },
+        colors: { top: '#785E59', bottom: '#8F7368', sauce: '#4A3430', macaron: '#BD8959', fruit: '#5878DB', wafer: '#85644B' },
       },
       {
         id: '07',
@@ -234,7 +235,7 @@
         description: '宇治抹茶冰淇淋基底，夹入清甜白桃果肉块，顶饰抹茶夹心奥利奥、薄荷蓝马卡龙、白桃片与雪白椰蓉。',
         imageUrl: './sundae-07.png',
         accent: 'peach',
-        colors: { top: '#9AB276', bottom: '#BAC8A2', sauce: '#83A17E', macaron: '#A8E2EE', fruit: '#F7B8C6', wafer: '#6E8C73' },
+        colors: { top: '#9AB276', bottom: '#BAC8A2', sauce: '#678C62', macaron: '#76CFE0', fruit: '#ED94AA', wafer: '#547359' },
       },
       {
         id: '08',
@@ -246,7 +247,7 @@
         description: '双层可可摩卡基底，夹入新鲜蓝莓果肉与烘焙烤榛果碎，顶饰黑巧克力方片、双根可可棒与咖啡色马卡龙。',
         imageUrl: './sundae-08.png',
         accent: 'blueberry',
-        colors: { top: '#947563', bottom: '#A88E82', sauce: '#6B5146', macaron: '#B8A298', fruit: '#7C96E6', wafer: '#7D6052' },
+        colors: { top: '#947563', bottom: '#A88E82', sauce: '#573E34', macaron: '#9E8276', fruit: '#5878DB', wafer: '#664A3D' },
       },
     ];
 
@@ -402,6 +403,7 @@
       return <span className="text-[10px] font-bold text-neutral-800/80">{label?.[0] || '✓'}</span>;
     }
 
+    // 四周飞溅小组件：稍微大一点点 + 颜色深一点、饱和度高一点，靠两侧外围不挡商品
     function SplashProps({ flavor, dir = 1 }) {
       const c = flavor.colors;
       const startX = dir * 56;
@@ -414,50 +416,50 @@
             viewBox="0 0 64 64"
             initial={{ opacity: 0, x: startX, y: -14 }}
             animate={{
-              opacity: 0.96,
+              opacity: 1,
               x: [startX, overshootX, 0],
               y: [-14, 5, 0],
             }}
             exit={{ opacity: 0, x: exitX, y: -10 }}
             transition={{ duration: 0.42, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-[13%] left-[2%] md:left-[-3%] w-12 h-12 md:w-14 md:h-14 drop-shadow"
+            className="absolute top-[12%] left-[1%] md:left-[-4%] w-14 h-14 md:w-16 md:h-16 drop-shadow"
           >
             <circle cx="32" cy="32" r="24" fill={c.wafer} />
-            <circle cx="24" cy="24" r="3.5" fill={c.sauce} opacity="0.65" />
-            <circle cx="39" cy="27" r="3" fill={c.sauce} opacity="0.65" />
-            <circle cx="29" cy="40" r="3.5" fill={c.sauce} opacity="0.65" />
+            <circle cx="24" cy="24" r="3.6" fill={c.sauce} opacity="0.78" />
+            <circle cx="39" cy="27" r="3.2" fill={c.sauce} opacity="0.78" />
+            <circle cx="29" cy="40" r="3.6" fill={c.sauce} opacity="0.78" />
           </motion.svg>
 
           <motion.svg
             viewBox="0 0 64 64"
             initial={{ opacity: 0, x: startX, y: -16 }}
             animate={{
-              opacity: 0.96,
+              opacity: 1,
               x: [startX, overshootX * 1.1, 0],
               y: [-16, 5, 0],
             }}
             exit={{ opacity: 0, x: exitX, y: -12 }}
             transition={{ duration: 0.44, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-[15%] right-[2%] md:right-[-3%] w-12 h-12 md:w-14 md:h-14 drop-shadow"
+            className="absolute top-[14%] right-[1%] md:right-[-4%] w-14 h-14 md:w-16 md:h-16 drop-shadow"
           >
             {flavor.accent === 'blueberry' ? (
               <>
                 <circle cx="32" cy="35" r="20" fill={c.fruit} />
-                <path d="M25 18 L32 24 L39 18 L36 13 L28 13 Z" fill="#7AB38D" />
-                <circle cx="26" cy="29" r="3" fill="#FFFFFF" opacity="0.4" />
+                <path d="M25 18 L32 24 L39 18 L36 13 L28 13 Z" fill="#5A9670" />
+                <circle cx="26" cy="29" r="3" fill="#FFFFFF" opacity="0.35" />
               </>
             ) : flavor.accent === 'mango' || flavor.accent === 'peach' ? (
               <>
                 <ellipse cx="33" cy="35" rx="20" ry="16" transform="rotate(-18 33 35)" fill={c.fruit} />
-                <path d="M40 16 Q50 14 53 23 Q44 25 40 16 Z" fill="#7AB38D" />
+                <path d="M40 16 Q50 14 53 23 Q44 25 40 16 Z" fill="#5A9670" />
               </>
             ) : (
               <>
                 <path d="M32 54 C16 42, 14 24, 24 18 C29 15, 35 15, 40 18 C50 24, 48 42, 32 54 Z" fill={c.fruit} />
-                <path d="M22 18 L32 23 L42 18 L36 12 L28 12 Z" fill="#7AB38D" />
-                <circle cx="27" cy="30" r="1.6" fill="#FFF7CC" />
-                <circle cx="37" cy="32" r="1.6" fill="#FFF7CC" />
-                <circle cx="32" cy="40" r="1.6" fill="#FFF7CC" />
+                <path d="M22 18 L32 23 L42 18 L36 12 L28 12 Z" fill="#5A9670" />
+                <circle cx="27" cy="30" r="1.7" fill="#FFF7CC" />
+                <circle cx="37" cy="32" r="1.7" fill="#FFF7CC" />
+                <circle cx="32" cy="40" r="1.7" fill="#FFF7CC" />
               </>
             )}
           </motion.svg>
@@ -466,33 +468,33 @@
             viewBox="0 0 64 64"
             initial={{ opacity: 0, x: startX, y: 14 }}
             animate={{
-              opacity: 0.94,
+              opacity: 1,
               x: [startX, overshootX * 1.15, 0],
               y: [14, -5, 0],
             }}
             exit={{ opacity: 0, x: exitX, y: 12 }}
             transition={{ duration: 0.43, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-[18%] left-[1%] md:left-[-4%] w-11 h-11 md:w-13 md:h-13 drop-shadow"
+            className="absolute bottom-[17%] left-[0.5%] md:left-[-4.5%] w-13 h-13 md:w-15 md:h-15 drop-shadow"
           >
             <path d="M32 10 C42 26, 50 34, 46 45 C43 52, 21 52, 18 45 C14 34, 22 26, 32 10 Z" fill={c.sauce} />
-            <circle cx="26" cy="38" r="3" fill="#FFFFFF" opacity="0.4" />
+            <circle cx="26" cy="38" r="3" fill="#FFFFFF" opacity="0.35" />
           </motion.svg>
 
           <motion.svg
             viewBox="0 0 64 64"
             initial={{ opacity: 0, x: startX, y: 16 }}
             animate={{
-              opacity: 0.94,
+              opacity: 1,
               x: [startX, overshootX * 1.15, 0],
               y: [16, -5, 0],
             }}
             exit={{ opacity: 0, x: exitX, y: 12 }}
             transition={{ duration: 0.44, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-[17%] right-[1%] md:right-[-4%] w-11 h-11 md:w-13 md:h-13 drop-shadow"
+            className="absolute bottom-[16%] right-[0.5%] md:right-[-4.5%] w-13 h-13 md:w-15 md:h-15 drop-shadow"
           >
             <circle cx="26" cy="34" r="11" fill={c.fruit} />
-            <circle cx="43" cy="24" r="6.5" fill={c.macaron} />
-            <circle cx="41" cy="43" r="4.5" fill="#FFFDF9" />
+            <circle cx="43" cy="24" r="6.8" fill={c.macaron} />
+            <circle cx="41" cy="43" r="4.8" fill="#F5EFE6" />
           </motion.svg>
         </div>
       );
@@ -680,52 +682,25 @@
           <div className="sundae-circle-glow pointer-events-none absolute" />
           <SplashProps flavor={flavor} dir={dir} />
 
-          {/* 锁定透明度的商品层：内部叠加底部渐变淡白，且严格按商品自身轮廓裁剪蒙版 */}
-          <div className="relative z-10 w-full h-full flex items-center justify-center drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)] pointer-events-none">
+          <div className="relative z-10 w-full h-full flex items-center justify-center overflow-hidden">
             {!isFailed && flavor.imageUrl && (
-              <div
-                style={{
-                  WebkitMaskImage: `url(${flavor.imageUrl})`,
-                  maskImage: `url(${flavor.imageUrl})`,
-                  WebkitMaskSize: 'contain',
-                  maskSize: 'contain',
-                  WebkitMaskRepeat: 'no-repeat',
-                  maskRepeat: 'no-repeat',
-                  WebkitMaskPosition: 'center',
-                  maskPosition: 'center',
-                }}
-                className="relative w-full h-full flex items-center justify-center"
-              >
-                <img
-                  src={flavor.imageUrl}
-                  alt={flavor.name}
-                  loading="eager"
-                  decoding="sync"
-                  draggable="false"
-                  onError={() => onImgError(flavor.id)}
-                  className="product-tone w-full h-full object-contain"
-                />
-                {/* 锁定透明度后的底部渐变淡白色 */}
-                <div
-                  style={{
-                    background:
-                      'linear-gradient(to top, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.24) 24%, rgba(255, 255, 255, 0) 48%)',
-                  }}
-                  className="pointer-events-none absolute inset-0"
-                />
-              </div>
+              <img
+                src={flavor.imageUrl}
+                alt={flavor.name}
+                loading="eager"
+                decoding="sync"
+                draggable="false"
+                onError={() => onImgError(flavor.id)}
+                className="product-tone w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)] pointer-events-none"
+              />
             )}
 
             {isFailed && (
-              <svg viewBox="0 0 320 420" className="product-tone w-full h-full overflow-visible">
+              <svg viewBox="0 0 320 420" className="product-tone w-full h-full overflow-visible pointer-events-none">
                 <defs>
                   <clipPath id={`clip-${flavor.id}`}>
                     <path d="M 78 165 C 78 245, 118 275, 160 275 C 202 275, 242 245, 242 165 Z" />
                   </clipPath>
-                  <linearGradient id={`bottom-fade-${flavor.id}`} x1="0" y1="1" x2="0" y2="0.45">
-                    <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.6" />
-                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-                  </linearGradient>
                 </defs>
                 <ellipse cx="160" cy="390" rx="54" ry="10" fill="#FFFFFF" fillOpacity="0.55" />
                 <path d="M 152 273 L 150 388 L 170 388 L 168 273 Z" fill="#FFFFFF" fillOpacity="0.35" />
@@ -747,7 +722,6 @@
                 <circle cx="160" cy="82" r="11" fill={c.fruit} />
                 <circle cx="114" cy="138" r="12" fill={c.fruit} />
                 <path d="M 78 165 C 78 245, 118 275, 160 275 C 202 275, 242 245, 242 165 Z" fill="#FFFFFF" fillOpacity="0.14" stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="2.5" />
-                <rect x="0" y="160" width="320" height="260" fill={`url(#bottom-fade-${flavor.id})`} />
               </svg>
             )}
           </div>
