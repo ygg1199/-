@@ -1,0 +1,54 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Prepare web assets in www
+        run: |
+          mkdir -p www
+          cp -r index.html manifest.json sundae-*.png www/ 2>/dev/null || true
+          if [ -d assets ]; then cp -r assets www/; fi
+          if [ -d images ]; then cp -r images www/; fi
+
+      - name: Install dependencies & Capacitor iOS
+        run: |
+          npm install
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npx cap init "Gelato Atelier" "com.ygg1199.gelato" --web-dir=www
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Build Xcode archive and export IPA
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -archivePath build/App.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO
+
+          mkdir -p build/ipa/Payload
+          cp -r build/App.xcarchive/Products/Applications/App.app build/ipa/Payload/
+          cd build/ipa
+          zip -r ../../GelatoAtelier.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gelato-atelier-ipa
+          path: ios/App/build/GelatoAtelier.ipa
