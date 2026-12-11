@@ -26,12 +26,12 @@
       user-select: none;
       -webkit-user-select: none;
     }
-    .bg-smooth { transition: background-color 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bg-smooth { transition: background-color 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
     .wheel-item {
       transition:
-        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.32s ease,
-        box-shadow 0.32s ease;
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.3s ease,
+        box-shadow 0.3s ease;
       will-change: transform, opacity;
     }
     .opt-fade {
@@ -43,7 +43,6 @@
     .splash-tone {
       filter: saturate(0.72) brightness(1.14) contrast(1.04);
     }
-    /* 最底下扫一点渐变的淡白色[span_2](start_span)[span_2](end_span) */
     .bottom-white-sweep {
       background: linear-gradient(
         to top,
@@ -71,6 +70,78 @@
   <script type="text/babel">
     const { useState, useEffect, useRef } = React;
     const { motion, AnimatePresence } = window.Motion;
+
+    // Web Audio 音效合成器：点击音效（短促轻触） & 滑动音效（拖得更长一点的滑音）
+    const SoundFX = (() => {
+      let ctx = null;
+      const getCtx = () => {
+        if (typeof window === 'undefined') return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      };
+
+      const playClick = () => {
+        const audio = getCtx();
+        if (!audio) return;
+        const now = audio.currentTime;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.065);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      };
+
+      const playSwipe = (dir = 1) => {
+        const audio = getCtx();
+        if (!audio) return;
+        const now = audio.currentTime;
+        const duration = 0.27; // 比点击音效拖得更长一点
+
+        const osc = audio.createOscillator();
+        const filter = audio.createBiquadFilter();
+        const gain = audio.createGain();
+
+        osc.type = 'sine';
+        const startFreq = dir >= 0 ? 250 : 340;
+        const midFreq = dir >= 0 ? 410 : 230;
+        const endFreq = dir >= 0 ? 310 : 290;
+
+        osc.frequency.setValueAtTime(startFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(midFreq, now + duration * 0.45);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1200, now);
+        filter.frequency.exponentialRampToValueAtTime(620, now + duration);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.1, now + 0.03);
+        gain.gain.setValueAtTime(0.09, now + duration * 0.65);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      };
+
+      return { playClick, playSwipe };
+    })();
 
     const PRESET_FLAVORS = [
       {
@@ -323,28 +394,25 @@
       return <span className="text-[10px] font-bold text-neutral-800/80">{label?.[0] || '✓'}</span>;
     }
 
-    // 放大且低饱和、偏高明度的飞溅小组件（单次冲过头回弹）
+    // 位置弹性：冲过头幅度较大 + 仅往回弹一次归位（像 video_2.mp4 的“位置弹性”）
     function SplashProps({ flavor, dir = 1 }) {
       const c = flavor.colors;
-      const startX = dir * 62;
-      const overshootX = -dir * 20;
-      const exitX = -dir * 46;
+      const startX = dir * 68;
+      const overshootX = -dir * 26;
+      const exitX = -dir * 48;
 
       return (
         <div className="splash-tone pointer-events-none absolute inset-0 z-20 overflow-visible">
-          {/* 左上：曲奇/饼干碎 */}
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: -20, scale: 0.72, rotate: -dir * 22 }}
+            initial={{ opacity: 0, x: startX, y: -18 }}
             animate={{
-              opacity: 0.96,
+              opacity: 1,
               x: [startX, overshootX, 0],
-              y: [-20, 6, 0],
-              scale: [0.72, 1.2, 1.08],
-              rotate: [-dir * 22, -dir * 4, -10],
+              y: [-18, 6, 0],
             }}
-            exit={{ opacity: 0, x: exitX, y: -14, scale: 0.7, rotate: dir * 18 }}
-            transition={{ duration: 0.42, times: [0, 0.7, 1], ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, x: exitX, y: -12 }}
+            transition={{ duration: 0.44, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
             className="absolute top-[9%] left-[1%] md:left-[-3%] w-16 h-16 md:w-20 md:h-20 drop-shadow"
           >
             <circle cx="32" cy="32" r="24" fill={c.wafer} />
@@ -353,19 +421,16 @@
             <circle cx="29" cy="40" r="3.5" fill={c.sauce} opacity="0.65" />
           </motion.svg>
 
-          {/* 右上：口味对应小水果 */}
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: -24, scale: 0.72, rotate: dir * 24 }}
+            initial={{ opacity: 0, x: startX, y: -22 }}
             animate={{
-              opacity: 0.96,
-              x: [startX, overshootX * 1.1, 0],
-              y: [-24, 7, 0],
-              scale: [0.72, 1.22, 1.08],
-              rotate: [dir * 24, dir * 5, 12],
+              opacity: 1,
+              x: [startX, overshootX * 1.15, 0],
+              y: [-22, 7, 0],
             }}
-            exit={{ opacity: 0, x: exitX, y: -14, scale: 0.7, rotate: -dir * 20 }}
-            transition={{ duration: 0.44, times: [0, 0.7, 1], ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, x: exitX, y: -14 }}
+            transition={{ duration: 0.45, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
             className="absolute top-[11%] right-[1%] md:right-[-3%] w-16 h-16 md:w-20 md:h-20 drop-shadow"
           >
             {flavor.accent === 'blueberry' ? (
@@ -390,38 +455,32 @@
             )}
           </motion.svg>
 
-          {/* 左下：酱汁飞溅滴 */}
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: 20, scale: 0.72, rotate: -dir * 20 }}
+            initial={{ opacity: 0, x: startX, y: 18 }}
             animate={{
-              opacity: 0.94,
-              x: [startX, overshootX * 1.15, 0],
-              y: [20, -7, 0],
-              scale: [0.72, 1.22, 1.08],
-              rotate: [-dir * 20, -dir * 3, -8],
+              opacity: 1,
+              x: [startX, overshootX * 1.2, 0],
+              y: [18, -7, 0],
             }}
-            exit={{ opacity: 0, x: exitX, y: 14, scale: 0.7, rotate: dir * 20 }}
-            transition={{ duration: 0.43, times: [0, 0.7, 1], ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, x: exitX, y: 14 }}
+            transition={{ duration: 0.44, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
             className="absolute bottom-[16%] left-[0%] md:left-[-4%] w-15 h-15 md:w-18 md:h-18 drop-shadow"
           >
             <path d="M32 10 C42 26, 50 34, 46 45 C43 52, 21 52, 18 45 C14 34, 22 26, 32 10 Z" fill={c.sauce} />
             <circle cx="26" cy="38" r="3" fill="#FFFFFF" opacity="0.4" />
           </motion.svg>
 
-          {/* 右下：小果粒/糖霜飞溅 */}
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: 22, scale: 0.72, rotate: dir * 22 }}
+            initial={{ opacity: 0, x: startX, y: 20 }}
             animate={{
-              opacity: 0.94,
-              x: [startX, overshootX * 1.15, 0],
-              y: [22, -7, 0],
-              scale: [0.72, 1.22, 1.08],
-              rotate: [dir * 22, dir * 4, 10],
+              opacity: 1,
+              x: [startX, overshootX * 1.2, 0],
+              y: [20, -7, 0],
             }}
-            exit={{ opacity: 0, x: exitX, y: 14, scale: 0.7, rotate: -dir * 22 }}
-            transition={{ duration: 0.44, times: [0, 0.7, 1], ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, x: exitX, y: 14 }}
+            transition={{ duration: 0.45, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
             className="absolute bottom-[14%] right-[0%] md:right-[-4%] w-15 h-15 md:w-18 md:h-18 drop-shadow"
           >
             <circle cx="26" cy="34" r="11" fill={c.fruit} />
@@ -606,9 +665,7 @@
       );
     }
 
-    function SundaeCenter({ flavor, dir = 1 }) {
-      const [imgFailed, setImgFailed] = useState(false);
-      useEffect(() => { setImgFailed(false); }, [flavor.id]);
+    function SundaeCenter({ flavor, dir = 1, isFailed = false, onImgError }) {
       const c = flavor.colors;
 
       return (
@@ -617,18 +674,19 @@
           <SplashProps flavor={flavor} dir={dir} />
 
           <div className="relative z-10 w-full h-full flex items-center justify-center overflow-hidden">
-            {!imgFailed && flavor.imageUrl && (
+            {!isFailed && flavor.imageUrl && (
               <img
                 src={flavor.imageUrl}
                 alt={flavor.name}
                 loading="eager"
+                decoding="sync"
                 draggable="false"
-                onError={() => setImgFailed(true)}
+                onError={() => onImgError(flavor.id)}
                 className="product-tone w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)] pointer-events-none"
               />
             )}
 
-            {imgFailed && (
+            {isFailed && (
               <svg viewBox="0 0 320 420" className="product-tone w-full h-full overflow-visible pointer-events-none">
                 <defs>
                   <clipPath id={`clip-${flavor.id}`}>
@@ -658,7 +716,6 @@
               </svg>
             )}
 
-            {/* 最底下扫一点渐变的淡白色[span_3](start_span)[span_3](end_span) */}
             <div className="bottom-white-sweep pointer-events-none absolute inset-x-0 bottom-0 h-[34%]" />
           </div>
         </div>
@@ -723,6 +780,8 @@
       const [mode, setMode] = useState('showcase');
       const [activeIndex, setActiveIndex] = useState(0);
       const [direction, setDirection] = useState(1);
+      const [switchSeq, setSwitchSeq] = useState(0);
+      const [failedIds, setFailedIds] = useState({});
       const [cart, setCart] = useState([]);
       const [isCartOpen, setIsCartOpen] = useState(false);
       const [toast, setToast] = useState(null);
@@ -740,11 +799,15 @@
         cream: null,
       });
 
+      // 预加载并提前解码全部圣代图，避免切换时闪白/闪空
       useEffect(() => {
         PRESET_FLAVORS.forEach((f) => {
           if (f.imageUrl) {
             const img = new Image();
             img.src = f.imageUrl;
+            if (img.decode) {
+              img.decode().catch(() => {});
+            }
           }
         });
       }, []);
@@ -767,24 +830,41 @@
         setTimeout(() => setToast((t) => (t === msg ? null : t)), 2200);
       };
 
+      const triggerSwitch = (nextIdx, nextDir, soundType = 'click') => {
+        if (nextIdx === activeIndex) {
+          SoundFX.playClick();
+          return;
+        }
+        if (soundType === 'swipe') {
+          SoundFX.playSwipe(nextDir);
+        } else {
+          SoundFX.playClick();
+        }
+        setDirection(nextDir);
+        setSwitchSeq((s) => s + 1);
+        setActiveIndex(nextIdx);
+      };
+
       const switchFlavor = (nextIdx) => {
-        if (nextIdx === activeIndex) return;
+        if (nextIdx === activeIndex) {
+          SoundFX.playClick();
+          return;
+        }
         const total = PRESET_FLAVORS.length;
         let diff = nextIdx - activeIndex;
         if (diff > total / 2) diff -= total;
         if (diff < -total / 2) diff += total;
-        setDirection(diff >= 0 ? 1 : -1);
-        setActiveIndex(nextIdx);
+        triggerSwitch(nextIdx, diff >= 0 ? 1 : -1, 'click');
       };
 
-      const prevFlavor = () => {
-        setDirection(-1);
-        setActiveIndex((prev) => (prev - 1 + PRESET_FLAVORS.length) % PRESET_FLAVORS.length);
+      const prevFlavor = (soundType = 'click') => {
+        const nextIdx = (activeIndex - 1 + PRESET_FLAVORS.length) % PRESET_FLAVORS.length;
+        triggerSwitch(nextIdx, -1, soundType);
       };
 
-      const nextFlavor = () => {
-        setDirection(1);
-        setActiveIndex((prev) => (prev + 1) % PRESET_FLAVORS.length);
+      const nextFlavor = (soundType = 'click') => {
+        const nextIdx = (activeIndex + 1) % PRESET_FLAVORS.length;
+        triggerSwitch(nextIdx, 1, soundType);
       };
 
       const handleStagePointerDown = (e) => {
@@ -799,8 +879,8 @@
         const dy = e.clientY - swipeStartRef.current.y;
         if (Math.abs(dx) >= 18 && Math.abs(dx) > Math.abs(dy) * 1.1) {
           swipeTriggeredRef.current = true;
-          if (dx < 0) nextFlavor();
-          else prevFlavor();
+          if (dx < 0) nextFlavor('swipe');
+          else prevFlavor('swipe');
         }
       };
 
@@ -810,6 +890,7 @@
       };
 
       const toggleOption = (dim, opt) => {
+        SoundFX.playClick();
         setCustomSelections((prev) => {
           if (dim.multi) {
             const list = prev[dim.id] || [];
@@ -829,6 +910,7 @@
       };
 
       const addItem = (item) => {
+        SoundFX.playClick();
         setCart((prev) => {
           const i = prev.findIndex((x) => x.uid === item.uid);
           if (i > -1) {
@@ -850,34 +932,6 @@
         (customSelections.topper || []).forEach((x) => names.push(x.name));
         if (customSelections.cream) names.push(customSelections.cream.name);
         return names;
-      };
-
-      // 不使用 mode="wait"，让新旧商品重叠交叉平滑过渡，不出现中间突然消失再出现的空档
-      const stageVariants = {
-        enter: (d) => ({
-          opacity: 0,
-          x: d * 36,
-          scale: 0.94,
-        }),
-        center: (d) => ({
-          opacity: 1,
-          x: [d * 36, -d * 8, 0],
-          scale: [0.94, 1.05, 1.03],
-          transition: {
-            duration: 0.36,
-            times: [0, 0.72, 1],
-            ease: [0.22, 1, 0.36, 1],
-          },
-        }),
-        exit: (d) => ({
-          opacity: 0,
-          x: -d * 32,
-          scale: 0.88,
-          transition: {
-            duration: 0.24,
-            ease: 'easeOut',
-          },
-        }),
       };
 
       return (
@@ -919,13 +973,13 @@
 
                 <div className="flex items-center gap-2.5">
                   <button
-                    onClick={() => setMode('custom')}
+                    onClick={() => { SoundFX.playClick(); setMode('custom'); }}
                     className="px-4 py-2 rounded-full bg-white text-neutral-900 font-semibold text-xs md:text-sm shadow active:scale-95 transition-transform"
                   >
                     ✦ 定制
                   </button>
                   <button
-                    onClick={() => setIsCartOpen(true)}
+                    onClick={() => { SoundFX.playClick(); setIsCartOpen(true); }}
                     className="px-4 py-2 rounded-full bg-black/20 border border-white/30 text-xs md:text-sm font-medium active:scale-95 transition-transform"
                   >
                     购物车{cartCount > 0 ? ` (${cartCount})` : ''}
@@ -935,13 +989,12 @@
 
               {/* 巨幅背景水印字 */}
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-                <AnimatePresence custom={direction}>
+                <AnimatePresence initial={false}>
                   <motion.div
-                    key={`wm-${current.id}`}
-                    custom={direction}
-                    initial={{ opacity: 0, x: direction * 20, scale: 0.98 }}
-                    animate={{ opacity: 0.14, x: 0, y: -18, scale: 1 }}
-                    exit={{ opacity: 0, x: -direction * 20, scale: 1.02 }}
+                    key={`wm-${current.id}-${switchSeq}`}
+                    initial={{ opacity: 0, x: direction * 24 }}
+                    animate={{ opacity: 0.14, x: 0, y: -18 }}
+                    exit={{ opacity: 0, x: -direction * 24 }}
                     transition={{ duration: 0.28, ease: 'easeOut' }}
                     className="absolute whitespace-nowrap text-center"
                   >
@@ -951,19 +1004,33 @@
                 </AnimatePresence>
               </div>
 
-              {/* 中央圣代 + 飞溅小组件（重叠交叉平滑过渡，不突然消失再出现） */}
+              {/* 中央圣代 + 飞溅小组件（位置弹性：冲过头后回弹一次归位，无闪帧） */}
               <div className="relative z-10 flex-1 flex items-center justify-center my-1">
-                <AnimatePresence custom={direction}>
+                <AnimatePresence initial={false}>
                   <motion.div
-                    key={`stage-${current.id}`}
-                    custom={direction}
-                    variants={stageVariants}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
+                    key={`stage-${current.id}-${switchSeq}`}
+                    initial={{ opacity: 0.15, x: direction * 44 }}
+                    animate={{
+                      opacity: 1,
+                      x: [direction * 44, -direction * 11, 0],
+                    }}
+                    exit={{
+                      opacity: 0,
+                      x: -direction * 36,
+                    }}
+                    transition={{
+                      x: { duration: 0.38, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] },
+                      opacity: { duration: 0.2, ease: 'easeOut' },
+                    }}
+                    style={{ scale: 1.04 }}
                     className="absolute flex items-center justify-center"
                   >
-                    <SundaeCenter flavor={current} dir={direction} />
+                    <SundaeCenter
+                      flavor={current}
+                      dir={direction}
+                      isFailed={!!failedIds[current.id]}
+                      onImgError={(id) => setFailedIds((prev) => ({ ...prev, [id]: true }))}
+                    />
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -1001,14 +1068,14 @@
 
                 <div className="md:col-span-3 flex items-center justify-end gap-2.5">
                   <button
-                    onClick={(e) => { e.stopPropagation(); prevFlavor(); }}
+                    onClick={(e) => { e.stopPropagation(); prevFlavor('click'); }}
                     aria-label="上一个口味"
                     className="w-10 h-10 rounded-full bg-white/20 border border-white/30 flex items-center justify-center active:scale-90 transition-transform"
                   >
                     ↑
                   </button>
                   <button
-                    onClick={(e) => { e.stopPropagation(); nextFlavor(); }}
+                    onClick={(e) => { e.stopPropagation(); nextFlavor('click'); }}
                     aria-label="下一个口味"
                     className="w-10 h-10 rounded-full bg-white/20 border border-white/30 flex items-center justify-center active:scale-90 transition-transform"
                   >
@@ -1028,7 +1095,7 @@
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-200">CUSTOM ATELIER</span>
                 </div>
                 <button
-                  onClick={() => setMode('showcase')}
+                  onClick={() => { SoundFX.playClick(); setMode('showcase'); }}
                   className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-lg active:scale-90 transition-transform"
                 >
                   ×
@@ -1095,7 +1162,8 @@
                   <div className="pt-5 flex items-center justify-between gap-4">
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        SoundFX.playClick();
                         setCustomSelections({
                           base: null,
                           fruit: [],
@@ -1103,8 +1171,8 @@
                           crunch: [],
                           topper: [],
                           cream: null,
-                        })
-                      }
+                        });
+                      }}
                       className="text-xs md:text-sm text-neutral-400 hover:text-white transition-colors"
                     >
                       重置为空杯
@@ -1132,12 +1200,12 @@
           )}
 
           {isCartOpen && (
-            <div className="fixed inset-0 z-50 flex justify-end bg-black/60" onClick={() => setIsCartOpen(false)}>
+            <div className="fixed inset-0 z-50 flex justify-end bg-black/60" onClick={() => { SoundFX.playClick(); setIsCartOpen(false); }}>
               <div className="w-full max-w-md bg-neutral-950 border-l border-white/15 p-6 flex flex-col justify-between" onClick={(e) => e.stopPropagation()}>
                 <div>
                   <div className="flex items-center justify-between pb-4 border-b border-white/10">
                     <h2 className="text-base font-bold">冰激凌礼盒 ({cartCount})</h2>
-                    <button onClick={() => setIsCartOpen(false)} className="text-lg px-2">×</button>
+                    <button onClick={() => { SoundFX.playClick(); setIsCartOpen(false); }} className="text-lg px-2">×</button>
                   </div>
                   {cart.length === 0 ? (
                     <p className="py-16 text-center text-neutral-400 text-sm">礼盒还是空的，快去挑选吧！</p>
@@ -1162,7 +1230,7 @@
                       <span>¥ {cartSum}</span>
                     </div>
                     <button
-                      onClick={() => { setCart([]); setIsCartOpen(false); showToast('下单成功！'); }}
+                      onClick={() => { SoundFX.playClick(); setCart([]); setIsCartOpen(false); showToast('下单成功！'); }}
                       className="w-full py-3 rounded-full bg-white text-black font-bold text-sm"
                     >
                       立即结算
