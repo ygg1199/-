@@ -402,7 +402,6 @@
       return <span className="text-[10px] font-bold text-neutral-800/80">{label?.[0] || '✓'}</span>;
     }
 
-    // 四周飞溅小组件：保持原尺寸与外围位置，不放大、不挡商品
     function SplashProps({ flavor, dir = 1 }) {
       const c = flavor.colors;
       const startX = dir * 52;
@@ -681,7 +680,8 @@
           <div className="sundae-circle-glow pointer-events-none absolute" />
           <SplashProps flavor={flavor} dir={dir} />
 
-          <div className="relative z-10 w-full h-full flex items-center justify-center overflow-hidden">
+          {/* 去掉 overflow-hidden，防止杯底阴影被裁成横切黑框 */}
+          <div className="relative z-10 w-full h-full flex items-center justify-center overflow-visible">
             {!isFailed && flavor.imageUrl && (
               <img
                 src={flavor.imageUrl}
