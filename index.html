@@ -51,8 +51,24 @@
         rgba(255, 255, 255, 0) 68%
       );
     }
-    .sundae-soft-glow {
-      background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.12) 40%, rgba(255, 255, 255, 0) 74%);
+    /* 大圆形向四周模糊散开的柔和白光 */
+    .sundae-circle-glow {
+      width: 420px;
+      height: 420px;
+      border-radius: 9999px;
+      filter: blur(36px);
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.16) 45%,
+        rgba(255, 255, 255, 0) 72%
+      );
+    }
+    @media (min-width: 768px) {
+      .sundae-circle-glow {
+        width: 540px;
+        height: 540px;
+      }
     }
     .custom-soft-glow {
       background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 44%, rgba(255, 255, 255, 0) 75%);
@@ -71,7 +87,6 @@
     const { useState, useEffect, useRef } = React;
     const { motion, AnimatePresence } = window.Motion;
 
-    // Web Audio 音效合成器：点击音效（短促轻触） & 滑动音效（拖得更长一点的滑音）
     const SoundFX = (() => {
       let ctx = null;
       const getCtx = () => {
@@ -109,7 +124,7 @@
         const audio = getCtx();
         if (!audio) return;
         const now = audio.currentTime;
-        const duration = 0.27; // 比点击音效拖得更长一点
+        const duration = 0.27;
 
         const osc = audio.createOscillator();
         const filter = audio.createBiquadFilter();
@@ -394,26 +409,26 @@
       return <span className="text-[10px] font-bold text-neutral-800/80">{label?.[0] || '✓'}</span>;
     }
 
-    // 位置弹性：冲过头幅度较大 + 仅往回弹一次归位（像 video_2.mp4 的“位置弹性”）
+    // 飞溅小组件：保持在两侧外围位置不挡商品，低饱和高明度 + 单次位置弹性回弹
     function SplashProps({ flavor, dir = 1 }) {
       const c = flavor.colors;
-      const startX = dir * 68;
-      const overshootX = -dir * 26;
-      const exitX = -dir * 48;
+      const startX = dir * 56;
+      const overshootX = -dir * 20;
+      const exitX = -dir * 42;
 
       return (
         <div className="splash-tone pointer-events-none absolute inset-0 z-20 overflow-visible">
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: -18 }}
+            initial={{ opacity: 0, x: startX, y: -14 }}
             animate={{
-              opacity: 1,
+              opacity: 0.96,
               x: [startX, overshootX, 0],
-              y: [-18, 6, 0],
+              y: [-14, 5, 0],
             }}
-            exit={{ opacity: 0, x: exitX, y: -12 }}
-            transition={{ duration: 0.44, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-[9%] left-[1%] md:left-[-3%] w-16 h-16 md:w-20 md:h-20 drop-shadow"
+            exit={{ opacity: 0, x: exitX, y: -10 }}
+            transition={{ duration: 0.42, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
+            className="absolute top-[13%] left-[2%] md:left-[-3%] w-12 h-12 md:w-14 md:h-14 drop-shadow"
           >
             <circle cx="32" cy="32" r="24" fill={c.wafer} />
             <circle cx="24" cy="24" r="3.5" fill={c.sauce} opacity="0.65" />
@@ -423,15 +438,15 @@
 
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: -22 }}
+            initial={{ opacity: 0, x: startX, y: -16 }}
             animate={{
-              opacity: 1,
-              x: [startX, overshootX * 1.15, 0],
-              y: [-22, 7, 0],
+              opacity: 0.96,
+              x: [startX, overshootX * 1.1, 0],
+              y: [-16, 5, 0],
             }}
-            exit={{ opacity: 0, x: exitX, y: -14 }}
-            transition={{ duration: 0.45, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-[11%] right-[1%] md:right-[-3%] w-16 h-16 md:w-20 md:h-20 drop-shadow"
+            exit={{ opacity: 0, x: exitX, y: -12 }}
+            transition={{ duration: 0.44, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
+            className="absolute top-[15%] right-[2%] md:right-[-3%] w-12 h-12 md:w-14 md:h-14 drop-shadow"
           >
             {flavor.accent === 'blueberry' ? (
               <>
@@ -457,15 +472,15 @@
 
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: 18 }}
+            initial={{ opacity: 0, x: startX, y: 14 }}
             animate={{
-              opacity: 1,
-              x: [startX, overshootX * 1.2, 0],
-              y: [18, -7, 0],
+              opacity: 0.94,
+              x: [startX, overshootX * 1.15, 0],
+              y: [14, -5, 0],
             }}
-            exit={{ opacity: 0, x: exitX, y: 14 }}
-            transition={{ duration: 0.44, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-[16%] left-[0%] md:left-[-4%] w-15 h-15 md:w-18 md:h-18 drop-shadow"
+            exit={{ opacity: 0, x: exitX, y: 12 }}
+            transition={{ duration: 0.43, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
+            className="absolute bottom-[18%] left-[1%] md:left-[-4%] w-11 h-11 md:w-13 md:h-13 drop-shadow"
           >
             <path d="M32 10 C42 26, 50 34, 46 45 C43 52, 21 52, 18 45 C14 34, 22 26, 32 10 Z" fill={c.sauce} />
             <circle cx="26" cy="38" r="3" fill="#FFFFFF" opacity="0.4" />
@@ -473,15 +488,15 @@
 
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: 20 }}
+            initial={{ opacity: 0, x: startX, y: 16 }}
             animate={{
-              opacity: 1,
-              x: [startX, overshootX * 1.2, 0],
-              y: [20, -7, 0],
+              opacity: 0.94,
+              x: [startX, overshootX * 1.15, 0],
+              y: [16, -5, 0],
             }}
-            exit={{ opacity: 0, x: exitX, y: 14 }}
-            transition={{ duration: 0.45, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-[14%] right-[0%] md:right-[-4%] w-15 h-15 md:w-18 md:h-18 drop-shadow"
+            exit={{ opacity: 0, x: exitX, y: 12 }}
+            transition={{ duration: 0.44, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
+            className="absolute bottom-[17%] right-[1%] md:right-[-4%] w-11 h-11 md:w-13 md:h-13 drop-shadow"
           >
             <circle cx="26" cy="34" r="11" fill={c.fruit} />
             <circle cx="43" cy="24" r="6.5" fill={c.macaron} />
@@ -669,8 +684,8 @@
       const c = flavor.colors;
 
       return (
-        <div className="relative w-[320px] h-[385px] md:w-[440px] md:h-[490px] flex items-center justify-center select-none">
-          <div className="pointer-events-none absolute inset-[-18%] rounded-full blur-2xl sundae-soft-glow" />
+        <div className="relative w-[320px] h-[385px] md:w-[440px] md:h-[490px] flex items-center justify-center select-none overflow-visible">
+          <div className="sundae-circle-glow pointer-events-none absolute" />
           <SplashProps flavor={flavor} dir={dir} />
 
           <div className="relative z-10 w-full h-full flex items-center justify-center overflow-hidden">
@@ -799,7 +814,6 @@
         cream: null,
       });
 
-      // 预加载并提前解码全部圣代图，避免切换时闪白/闪空
       useEffect(() => {
         PRESET_FLAVORS.forEach((f) => {
           if (f.imageUrl) {
@@ -1004,7 +1018,7 @@
                 </AnimatePresence>
               </div>
 
-              {/* 中央圣代 + 飞溅小组件（位置弹性：冲过头后回弹一次归位，无闪帧） */}
+              {/* 中央圣代 + 飞溅小组件 */}
               <div className="relative z-10 flex-1 flex items-center justify-center my-1">
                 <AnimatePresence initial={false}>
                   <motion.div
