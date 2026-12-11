@@ -4,48 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>冰激凌工坊 | Gelato Atelier</title>
-  <!-- 引入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 引入 React & ReactDOM -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <!-- 引入 Framer Motion -->
   <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
-  <!-- 引入 Babel 用于浏览器端即时解析 JSX -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background-color: #080808; overflow-x: hidden; }
+    .smooth-bg { transition: background-color 0.45s ease; }
+    .smooth-filter { transition: filter 0.4s ease, transform 0.35s ease; }
   </style>
 </head>
 <body>
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect, useMemo } = React;
+    const { useState, useEffect } = React;
     const { motion, AnimatePresence } = window.Motion;
 
-    // 简洁内联图标组件（无需额外安装图标库）
-    const Icon = ({ name, className = "w-5 h-5" }) => {
-      const icons = {
-        icecream: <path d="M12 2a5 5 0 0 0-5 5v3a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V7a5 5 0 0 0-5-5Zm-2 10 2 10 2-10" />,
-        sparkles: <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />,
-        bag: <><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></>,
-        x: <><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>,
-        left: <path d="m15 18-6-6 6-6"/>,
-        right: <path d="m9 18 6-6-6-6"/>,
-        plus: <><path d="M5 12h14"/><path d="M12 5v14"/></>,
-        check: <path d="M20 6 9 17l-5-5"/>,
-        reset: <><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></>,
-      };
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-          {icons[name]}
-        </svg>
-      );
-    };
-
-    // 1. 8款预置口味完整数据
+    // 8款专属口味配置（路径已按你仓库根目录的 sundae-01.png ~ sundae-08.png 写好）
     const PRESET_FLAVORS = [
       {
         id: '01',
@@ -56,11 +34,7 @@
         subtitle: '双重莓果酱心 · 法式粉黛脆甜',
         description: '草莓树莓双重果酱基底，搭配新鲜草莓切片、树莓、粉色心形曲奇、粉色马卡龙与条纹蛋卷。',
         imageUrl: './sundae-01.png',
-        visualConfig: {
-          baseTop: '#FF9EB5', baseBottom: '#E05A76', sauce: '#C92A4B',
-          macaron: '#FF85A1', fruit: '#D90429', wafer: '#F4A261',
-          splashColors: ['#FF758F', '#FF4D6D', '#FFF0F3', '#C9184A', '#FFB3C1'],
-        },
+        colors: { top: '#FF9EB5', bottom: '#E05A76', sauce: '#C92A4B', macaron: '#FF85A1', fruit: '#D90429', wafer: '#F4A261' },
       },
       {
         id: '02',
@@ -71,11 +45,7 @@
         subtitle: '热带鲜芒爆汁 · 醇厚冷榨生椰',
         description: '香浓芒果与生椰乳分层基底，铺满大块鲜切芒果丁与脆嫩椰肉条，点缀黄色马卡龙、可可蛋卷与彩色糖针奶油。',
         imageUrl: './sundae-02.png',
-        visualConfig: {
-          baseTop: '#FFD166', baseBottom: '#F8F9FA', sauce: '#F77F00',
-          macaron: '#FCBF49', fruit: '#FF9F1C', wafer: '#6F4E37',
-          splashColors: ['#FFD166', '#FFFFFF', '#F77F00', '#FFE8A3', '#FF9F1C'],
-        },
+        colors: { top: '#FFD166', bottom: '#F8F9FA', sauce: '#F77F00', macaron: '#FCBF49', fruit: '#FF9F1C', wafer: '#6F4E37' },
       },
       {
         id: '03',
@@ -86,11 +56,7 @@
         subtitle: '微咸海风轻拂 · 酥脆谷物可可',
         description: '香草草莓双拼基底，夹入香脆谷物燕麦脆与浓醇巧克力酱，顶饰整颗鲜草莓、海盐蓝马卡龙与黄油苏打饼干。',
         imageUrl: './sundae-03.png',
-        visualConfig: {
-          baseTop: '#F4ACB7', baseBottom: '#FFF8E7', sauce: '#4A2C2A',
-          macaron: '#8ECAE6', fruit: '#E63946', wafer: '#E9C46A',
-          splashColors: ['#8ECAE6', '#F4ACB7', '#5C3D31', '#FFFFFF', '#E63946'],
-        },
+        colors: { top: '#F4ACB7', bottom: '#FFF8E7', sauce: '#4A2C2A', macaron: '#8ECAE6', fruit: '#E63946', wafer: '#E9C46A' },
       },
       {
         id: '04',
@@ -100,12 +66,8 @@
         price: 45,
         subtitle: '72%黑巧浓郁 · 醉人酒渍黑樱桃',
         description: '双重黑巧克力冰淇淋基底，夹层铺满奥利奥饼干碎，顶饰多汁黑樱桃、整块奥利奥、可可马卡龙与巧克力淋酱。',
-        imageUrl: '.sundae-04.png',
-        visualConfig: {
-          baseTop: '#4E342E', baseBottom: '#3E2723', sauce: '#21110E',
-          macaron: '#795548', fruit: '#800F2F', wafer: '#2B2D42',
-          splashColors: ['#3E2723', '#800F2F', '#21110E', '#D7CCC8', '#590D22'],
-        },
+        imageUrl: './sundae-04.png',
+        colors: { top: '#4E342E', bottom: '#3E2723', sauce: '#21110E', macaron: '#795548', fruit: '#800F2F', wafer: '#2B2D42' },
       },
       {
         id: '05',
@@ -115,12 +77,8 @@
         price: 43,
         subtitle: '法式蜂窝焦糖 · 阳光双芒椰脆',
         description: '热带芒果奶冻基底，融入香脆焦糖谷物层，顶饰法式蜂窝焦糖脆片、橙色马卡龙、大块芒果果肉与宽片椰肉椰蓉。',
-        imageUrl: '.sundae-05.png',
-        visualConfig: {
-          baseTop: '#FFB703', baseBottom: '#FB8500', sauce: '#BC6C25',
-          macaron: '#F77F00', fruit: '#FFD166', wafer: '#DDA15E',
-          splashColors: ['#FB8500', '#FFB703', '#FFFFFF', '#BC6C25', '#FFE8D6'],
-        },
+        imageUrl: './sundae-05.png',
+        colors: { top: '#FFB703', bottom: '#FB8500', sauce: '#BC6C25', macaron: '#F77F00', fruit: '#FFD166', wafer: '#DDA15E' },
       },
       {
         id: '06',
@@ -131,11 +89,7 @@
         subtitle: '丝滑生巧厚切 · 爆浆野生蓝莓',
         description: '浓郁生巧冰淇淋基底，夹入爆汁新鲜蓝莓果肉，铺满厚切黑巧克力薄片碎，顶饰可可威化棒、可可粉奶油与焦糖马卡龙。',
         imageUrl: './sundae-06.png',
-        visualConfig: {
-          baseTop: '#3D2B27', baseBottom: '#5C4033', sauce: '#2A1A17',
-          macaron: '#C68B59', fruit: '#3F37C9', wafer: '#6F4E37',
-          splashColors: ['#3F37C9', '#3D2B27', '#C68B59', '#D8E2DC', '#480CA8'],
-        },
+        colors: { top: '#3D2B27', bottom: '#5C4033', sauce: '#2A1A17', macaron: '#C68B59', fruit: '#3F37C9', wafer: '#6F4E37' },
       },
       {
         id: '07',
@@ -146,11 +100,7 @@
         subtitle: '宇治一级初摘 · 蜜桃清甜幽香',
         description: '宇治抹茶冰淇淋基底，夹入清甜白桃果肉块，顶饰抹茶夹心奥利奥、薄荷蓝马卡龙、白桃片与雪白椰蓉。',
         imageUrl: './sundae-07.png',
-        visualConfig: {
-          baseTop: '#748E54', baseBottom: '#A3B18A', sauce: '#588157',
-          macaron: '#90E0EF', fruit: '#FFCAD4', wafer: '#3A5A40',
-          splashColors: ['#A3B18A', '#FFCAD4', '#90E0EF', '#FFFFFF', '#588157'],
-        },
+        colors: { top: '#748E54', bottom: '#A3B18A', sauce: '#588157', macaron: '#90E0EF', fruit: '#FFCAD4', wafer: '#3A5A40' },
       },
       {
         id: '08',
@@ -161,18 +111,13 @@
         subtitle: '慢火烘焙榛果 · 醇香意式摩卡',
         description: '双层可可摩卡基底，夹入新鲜蓝莓果肉与烘焙烤榛果碎，顶饰黑巧克力方片、双根可可棒与咖啡色马卡龙。',
         imageUrl: './sundae-08.png',
-        visualConfig: {
-          baseTop: '#6F4E37', baseBottom: '#8D6E63', sauce: '#3E2723',
-          macaron: '#A1887F', fruit: '#4361EE', wafer: '#4E342E',
-          splashColors: ['#8D6E63', '#4361EE', '#D4A373', '#3E2723', '#FAEDCD'],
-        },
+        colors: { top: '#6F4E37', bottom: '#8D6E63', sauce: '#3E2723', macaron: '#A1887F', fruit: '#4361EE', wafer: '#4E342E' },
       },
     ];
 
-    // 2. DIY 定制 6大维度
     const CUSTOM_DIMENSIONS = [
       {
-        id: 'base', title: '冰激凌基底', subtitle: '甄选牧场鲜奶与意式低温慢搅工艺',
+        id: 'base', title: '冰激凌基底', subtitle: '甄选牧场鲜奶与意式慢搅工艺',
         options: [
           { id: 'b1', name: '粉黛莓果', color: '#FF8FA3', price: 18 },
           { id: 'b2', name: '厚椰芒芒', color: '#FFD166', price: 18 },
@@ -182,7 +127,7 @@
         ],
       },
       {
-        id: 'fruit', title: '果肉夹心', subtitle: '每日现切当季鲜果，爆汁清爽',
+        id: 'fruit', title: '果肉夹心', subtitle: '每日现切当季鲜果，清爽爆汁',
         options: [
           { id: 'f1', name: '红颜草莓', color: '#E63946', price: 6 },
           { id: 'f2', name: '台农鲜芒', color: '#FF9F1C', price: 6 },
@@ -201,7 +146,7 @@
         ],
       },
       {
-        id: 'crunch', title: '坚果/谷物脆', subtitle: '增加丰富的酥脆咀嚼层次感',
+        id: 'crunch', title: '坚果/谷物脆', subtitle: '丰富酥脆层次口感',
         options: [
           { id: 'c1', name: '烤榛果碎', color: '#BC6C25', price: 5 },
           { id: 'c2', name: '奥利奥碎', color: '#2B2D42', price: 4 },
@@ -210,7 +155,7 @@
         ],
       },
       {
-        id: 'topper', title: '顶层马卡龙/饼干', subtitle: '灵魂颜值担当，法式酥脆点缀',
+        id: 'topper', title: '顶层马卡龙/饼干', subtitle: '法式酥脆点缀',
         options: [
           { id: 't1', name: '玫粉马卡龙', color: '#FF758F', price: 8 },
           { id: 't2', name: '海盐蓝马卡龙', color: '#8ECAE6', price: 8 },
@@ -219,7 +164,7 @@
         ],
       },
       {
-        id: 'cream', title: '奶油点缀', subtitle: '轻盈动物淡奶油顶冠与风味撒粉',
+        id: 'cream', title: '奶油点缀', subtitle: '轻盈云朵奶油顶冠',
         options: [
           { id: 'cr1', name: '原味云朵奶油', color: '#FFFFFF', price: 4 },
           { id: 'cr2', name: '彩虹糖针奶油', color: '#FFCCD5', price: 5 },
@@ -229,327 +174,260 @@
       },
     ];
 
-    const SPLASH_PARTICLES = [
-      { id: 1, x: -140, y: -100, size: 20, rotate: -25, type: 'drop' },
-      { id: 2, x: 145, y: -85, size: 24, rotate: 35, type: 'drop' },
-      { id: 3, x: -155, y: 15, size: 15, rotate: 15, type: 'chunk' },
-      { id: 4, x: 160, y: 25, size: 17, rotate: -40, type: 'chunk' },
-      { id: 5, x: -115, y: 105, size: 13, rotate: 50, type: 'crumb' },
-      { id: 6, x: 125, y: 110, size: 14, rotate: -20, type: 'crumb' },
-      { id: 7, x: -85, y: -140, size: 11, rotate: 10, type: 'dot' },
-      { id: 8, x: 95, y: -135, size: 13, rotate: -15, type: 'dot' },
-    ];
-
-    // 圣代主视觉组件（支持本地图片 + 高精矢量自动兜底）
-    const SundaeVisual = ({ flavor, isCustomMode = false, customSelections = {}, pulseLayer = null, size = 'lg' }) => {
-      const [imgError, setImgError] = useState(false);
-      useEffect(() => { setImgError(false); }, [flavor?.id]);
+    // 轻量圣代展示组件（优先用你的图片，无图时用简洁矢量兜底）
+    function SundaeStage({ flavor, isCustomMode = false, customSelections = {}, pulse = false }) {
+      const [imgFailed, setImgFailed] = useState(false);
+      useEffect(() => { setImgFailed(false); }, [flavor.id]);
 
       const litCount = Object.values(customSelections).filter(Boolean).length;
-      const getPartColor = (opt, defaultHex) => {
-        if (!isCustomMode) return defaultHex;
-        return opt ? opt.color : '#888888';
-      };
+      const customFilter = isCustomMode
+        ? litCount === 0
+          ? 'grayscale(100%) contrast(1.2)'
+          : `grayscale(${Math.max(0, 100 - litCount * 18)}%) contrast(1.1)`
+        : 'none';
 
-      const baseTopColor = getPartColor(customSelections.base, flavor.visualConfig.baseTop);
-      const baseBottomColor = getPartColor(customSelections.base, flavor.visualConfig.baseBottom);
-      const sauceColor = getPartColor(customSelections.sauce, flavor.visualConfig.sauce);
-      const fruitColor = getPartColor(customSelections.fruit, flavor.visualConfig.fruit);
-      const macaronColor = getPartColor(customSelections.topper, flavor.visualConfig.macaron);
-      const crunchColor = getPartColor(customSelections.crunch, flavor.visualConfig.wafer);
-      const creamColor = getPartColor(customSelections.cream, '#FFFDF9');
-
-      const containerClass = size === 'sm' ? 'w-11 h-11' : 'w-[270px] h-[350px] md:w-[350px] md:h-[440px]';
+      const c = isCustomMode
+        ? {
+            top: customSelections.base?.color || '#888888',
+            bottom: customSelections.base?.color || '#666666',
+            sauce: customSelections.sauce?.color || '#777777',
+            macaron: customSelections.topper?.color || '#999999',
+            fruit: customSelections.fruit?.color || '#777777',
+            wafer: customSelections.crunch?.color || '#888888',
+          }
+        : flavor.colors;
 
       return (
-        <div className={`relative flex items-center justify-center select-none ${containerClass}`}>
-          {flavor?.imageUrl && !imgError && (
+        <div
+          style={{
+            filter: customFilter,
+            transform: pulse ? 'scale(1.04)' : 'scale(1)',
+          }}
+          className="smooth-filter relative w-[265px] h-[340px] md:w-[340px] md:h-[420px] flex items-center justify-center select-none"
+        >
+          {!imgFailed && flavor.imageUrl && (
             <img
               src={flavor.imageUrl}
               alt={flavor.name}
-              onError={() => setImgError(true)}
-              style={isCustomMode ? {
-                filter: litCount === 0
-                  ? 'grayscale(100%) contrast(1.18)'
-                  : `grayscale(${Math.max(0, 100 - litCount * 18)}%) contrast(1.1)`,
-              } : undefined}
-              className="w-full h-full object-contain drop-shadow-[0_24px_34px_rgba(0,0,0,0.34)]"
+              loading="eager"
+              onError={() => setImgFailed(true)}
+              className="w-full h-full object-contain drop-shadow-[0_20px_28px_rgba(0,0,0,0.3)]"
             />
           )}
 
-          {(imgError || isCustomMode) && (
-            <svg
-              viewBox="0 0 320 420"
-              className={`w-full h-full overflow-visible transition-all duration-500 ${isCustomMode && litCount === 0 ? 'grayscale contrast-125' : ''}`}
-              style={{ filter: 'drop-shadow(0px 24px 30px rgba(0,0,0,0.35))' }}
-            >
+          {imgFailed && (
+            <svg viewBox="0 0 320 420" className="w-full h-full overflow-visible">
               <defs>
-                <clipPath id={`bowl-${flavor.id}`}>
+                <clipPath id={`clip-${flavor.id}`}>
                   <path d="M 78 165 C 78 245, 118 275, 160 275 C 202 275, 242 245, 242 165 Z" />
                 </clipPath>
               </defs>
-              {/* 杯脚 */}
-              <ellipse cx="160" cy="390" rx="54" ry="10" fill="#FFFFFF" fillOpacity="0.6" />
+              <ellipse cx="160" cy="390" rx="54" ry="10" fill="#FFFFFF" fillOpacity="0.55" />
               <path d="M 152 273 L 150 388 L 170 388 L 168 273 Z" fill="#FFFFFF" fillOpacity="0.35" />
-              {/* 蛋卷棒 */}
-              <rect x="192" y="48" width="16" height="95" rx="4" transform="rotate(22 200 95)" fill={crunchColor} />
-              {/* 马卡龙 */}
+              <rect x="192" y="48" width="16" height="95" rx="4" transform="rotate(22 200 95)" fill={c.wafer} />
               <g transform="rotate(-18 118 102)">
-                <rect x="86" y="84" width="64" height="15" rx="7.5" fill={macaronColor} />
+                <rect x="86" y="84" width="64" height="15" rx="7.5" fill={c.macaron} />
                 <rect x="90" y="99" width="56" height="7" rx="3.5" fill="#FFF8F0" />
-                <rect x="86" y="106" width="64" height="15" rx="7.5" fill={macaronColor} />
+                <rect x="86" y="106" width="64" height="15" rx="7.5" fill={c.macaron} />
               </g>
-              {/* 杯内分层 */}
-              <g clipPath={`url(#bowl-${flavor.id})`}>
-                <rect x="70" y="212" width="180" height="70" fill={baseBottomColor} />
-                <rect x="70" y="204" width="180" height="12" fill={crunchColor} opacity="0.85" />
-                <rect x="70" y="160" width="180" height="46" fill={baseTopColor} />
-                <path d="M 80 165 Q 95 205 105 182 Q 120 225 135 185 Q 155 232 170 185 Q 190 218 205 180 Q 222 208 238 165 Z" fill={sauceColor} opacity="0.9" />
+              <g clipPath={`url(#clip-${flavor.id})`}>
+                <rect x="70" y="212" width="180" height="70" fill={c.bottom} />
+                <rect x="70" y="160" width="180" height="52" fill={c.top} />
+                <path d="M 80 165 Q 98 205 110 182 Q 130 225 148 185 Q 170 228 190 182 Q 212 212 238 165 Z" fill={c.sauce} opacity="0.88" />
               </g>
-              {/* 顶层冰淇淋球与奶油 */}
-              <circle cx="132" cy="148" r="44" fill={baseTopColor} />
-              <circle cx="188" cy="150" r="42" fill={baseBottomColor} />
-              <path d="M 112 132 C 112 106, 145 96, 160 82 C 175 96, 208 106, 208 132 C 216 144, 202 158, 160 158 C 118 158, 104 144, 112 132 Z" fill={creamColor} />
-              <path d="M 122 126 Q 140 150 148 132 Q 160 158 172 132 Q 184 148 198 126 C 185 112, 135 112, 122 126 Z" fill={sauceColor} />
-              {/* 鲜果 */}
-              <circle cx="206" cy="142" r="14" fill={fruitColor} />
-              <circle cx="160" cy="82" r="11" fill={fruitColor} />
-              <circle cx="114" cy="138" r="12" fill={fruitColor} />
-              {/* 玻璃杯外轮廓 */}
+              <circle cx="132" cy="148" r="44" fill={c.top} />
+              <circle cx="188" cy="150" r="42" fill={c.bottom} />
+              <path d="M 112 132 C 112 106, 145 96, 160 82 C 175 96, 208 106, 208 132 C 216 144, 202 158, 160 158 C 118 158, 104 144, 112 132 Z" fill="#FFFDF9" />
+              <circle cx="206" cy="142" r="14" fill={c.fruit} />
+              <circle cx="160" cy="82" r="11" fill={c.fruit} />
+              <circle cx="114" cy="138" r="12" fill={c.fruit} />
               <path d="M 78 165 C 78 245, 118 275, 160 275 C 202 275, 242 245, 242 165 Z" fill="#FFFFFF" fillOpacity="0.14" stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="2.5" />
             </svg>
           )}
         </div>
       );
-    };
+    }
 
     function App() {
       const [mode, setMode] = useState('showcase');
       const [activeIndex, setActiveIndex] = useState(0);
-      const [direction, setDirection] = useState(1);
-      const [splashBurstKey, setSplashBurstKey] = useState(0);
       const [cart, setCart] = useState([]);
       const [isCartOpen, setIsCartOpen] = useState(false);
-      const [toastMessage, setToastMessage] = useState(null);
+      const [toast, setToast] = useState(null);
+      const [pulse, setPulse] = useState(false);
       const [customSelections, setCustomSelections] = useState({
         base: null, fruit: null, sauce: null, crunch: null, topper: null, cream: null,
       });
-      const [customSplashBurst, setCustomSplashBurst] = useState(0);
 
-      const currentFlavor = PRESET_FLAVORS[activeIndex];
-      const customTotalPrice = 16 + Object.values(customSelections).reduce((s, i) => s + (i ? i.price : 0), 0);
-      const totalCartCount = cart.reduce((s, i) => s + i.quantity, 0);
-      const totalCartPrice = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+      const current = PRESET_FLAVORS[activeIndex];
+      const customTotal = 16 + Object.values(customSelections).reduce((s, o) => s + (o ? o.price : 0), 0);
+      const cartCount = cart.reduce((s, i) => s + i.qty, 0);
+      const cartSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
 
-      const triggerToast = (msg) => {
-        setToastMessage(msg);
-        setTimeout(() => setToastMessage((p) => (p === msg ? null : p)), 2500);
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast((t) => (t === msg ? null : t)), 2200);
       };
 
-      const handleSelectFlavor = (idx) => {
-        if (idx === activeIndex) return;
-        setDirection(idx > activeIndex ? 1 : -1);
-        setActiveIndex(idx);
-        setSplashBurstKey((p) => p + 1);
+      const switchFlavor = (nextIdx) => {
+        if (nextIdx === activeIndex) return;
+        setActiveIndex(nextIdx);
       };
 
-      const handlePrev = () => {
-        setDirection(-1);
+      const prevFlavor = () => {
         setActiveIndex((activeIndex - 1 + PRESET_FLAVORS.length) % PRESET_FLAVORS.length);
-        setSplashBurstKey((p) => p + 1);
       };
 
-      const handleNext = () => {
-        setDirection(1);
+      const nextFlavor = () => {
         setActiveIndex((activeIndex + 1) % PRESET_FLAVORS.length);
-        setSplashBurstKey((p) => p + 1);
       };
 
-      const handleAddToCart = (item) => {
+      const addItem = (item) => {
         setCart((prev) => {
-          const idx = prev.findIndex((i) => i.uid === item.uid);
-          if (idx > -1) {
-            const copy = [...prev];
-            copy[idx].quantity += 1;
-            return copy;
+          const i = prev.findIndex((x) => x.uid === item.uid);
+          if (i > -1) {
+            const next = [...prev];
+            next[i].qty += 1;
+            return next;
           }
-          return [...prev, { ...item, quantity: 1 }];
+          return [...prev, { ...item, qty: 1 }];
         });
-        triggerToast(`已加入「${item.name}」`);
+        showToast(`已加入「${item.name}」`);
       };
-
-      const activeSplashColors = mode === 'showcase'
-        ? currentFlavor.visualConfig.splashColors
-        : (Object.values(customSelections).filter(Boolean).map(o => o.color).length > 0
-            ? Object.values(customSelections).filter(Boolean).map(o => o.color)
-            : ['#555555', '#777777', '#333333']);
 
       return (
-        <motion.div
-          animate={{ backgroundColor: mode === 'showcase' ? currentFlavor.themeColor : '#080808' }}
-          transition={{ duration: 0.6 }}
-          className="relative w-full min-h-screen overflow-hidden text-white font-sans"
+        <div
+          style={{ backgroundColor: mode === 'showcase' ? current.themeColor : '#080808' }}
+          className="smooth-bg relative w-full min-h-screen text-white font-sans flex flex-col justify-between"
         >
-          {/* Toast 提示 */}
-          <AnimatePresence>
-            {toastMessage && (
-              <motion.div
-                initial={{ opacity: 0, y: -25 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                className="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-5 py-2.5 rounded-full bg-black/80 backdrop-blur-md border border-white/20 text-sm shadow-2xl"
-              >
-                <span className="w-5 h-5 rounded-full bg-emerald-400 text-black flex items-center justify-center">
-                  <Icon name="check" className="w-3.5 h-3.5" />
-                </span>
-                <span>{toastMessage}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {toast && (
+            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-black/85 border border-white/20 text-xs md:text-sm shadow-xl">
+              ✓ {toast}
+            </div>
+          )}
 
           {mode === 'showcase' ? (
-            <div className="relative w-full min-h-screen flex flex-col justify-between p-6 md:px-10 md:py-7">
-              {/* 顶部导航栏 */}
-              <header className="relative z-30 flex items-center justify-between">
-                <div className="flex items-center gap-3" onClick={() => handleSelectFlavor(0)}>
-                  <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center">
-                    <Icon name="icecream" className="w-5 h-5" />
+            <div className="relative w-full min-h-screen flex flex-col justify-between p-5 md:px-10 md:py-7 overflow-hidden">
+              {/* 顶部导航 */}
+              <header className="relative z-20 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center font-bold">
+                    🍨
                   </div>
                   <div>
-                    <span className="text-lg font-bold tracking-wider block leading-none">冰激凌工坊</span>
-                    <span className="text-[10px] tracking-[0.22em] text-white/75">GELATO ATELIER</span>
+                    <div className="text-base md:text-lg font-bold leading-none">冰激凌工坊</div>
+                    <div className="text-[10px] tracking-[0.2em] text-white/75 mt-0.5">GELATO ATELIER</div>
                   </div>
                 </div>
 
-                <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-white/85">
+                <nav className="hidden md:flex items-center gap-8 text-sm text-white/85">
                   <span className="border-b-2 border-white pb-1">首页</span>
                   <span className="opacity-75">工艺</span>
                   <span className="opacity-75">门店</span>
                 </nav>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
                   <button
                     onClick={() => setMode('custom')}
-                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white text-neutral-900 font-semibold text-sm shadow-lg active:scale-95 transition-transform"
+                    className="px-4 py-2 rounded-full bg-white text-neutral-900 font-semibold text-xs md:text-sm shadow active:scale-95 transition-transform"
                   >
-                    <Icon name="sparkles" className="w-4 h-4 text-amber-500" />
-                    <span>定制</span>
+                    ✦ 定制
                   </button>
-
                   <button
                     onClick={() => setIsCartOpen(true)}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-black/25 backdrop-blur-md border border-white/25 text-sm font-medium active:scale-95 transition-transform"
+                    className="px-4 py-2 rounded-full bg-black/25 border border-white/25 text-xs md:text-sm font-medium active:scale-95 transition-transform"
                   >
-                    <Icon name="bag" className="w-4 h-4" />
-                    <span className="hidden sm:inline">购物车</span>
-                    {totalCartCount > 0 && (
-                      <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-white text-neutral-900">
-                        {totalCartCount}
-                      </span>
-                    )}
+                    购物车{cartCount > 0 ? ` (${cartCount})` : ''}
                   </button>
                 </div>
               </header>
 
-              {/* 巨幅水印背景字 */}
+              {/* 背景巨幅水印字 */}
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-                <AnimatePresence mode="popLayout">
+                <AnimatePresence mode="wait">
                   <motion.div
-                    key={`wm-${currentFlavor.id}`}
-                    initial={{ opacity: 0, x: 70, y: 30 }}
-                    animate={{ opacity: 0.12, x: 0, y: -30 }}
-                    exit={{ opacity: 0, x: -70, y: -50 }}
-                    transition={{ duration: 0.6 }}
+                    key={`wm-${current.id}`}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 0.12, y: -20 }}
+                    exit={{ opacity: 0, y: -32 }}
+                    transition={{ duration: 0.35, ease: 'easeOut' }}
                     className="whitespace-nowrap text-center"
                   >
-                    <div className="text-[14vw] font-black leading-none">{currentFlavor.name}</div>
-                    <div className="text-[5.5vw] font-black tracking-[0.25em] mt-2">{currentFlavor.enName}</div>
+                    <div className="text-[13vw] font-black leading-none">{current.name}</div>
+                    <div className="text-[5vw] font-black tracking-[0.22em] mt-1">{current.enName}</div>
                   </motion.div>
                 </AnimatePresence>
               </div>
 
-              {/* 中心视觉主舞台 */}
-              <div className="relative z-10 flex-1 flex items-center justify-center my-2">
-                <div className="relative flex items-center justify-center">
-                  {/* 外围飞溅粒子 */}
-                  {SPLASH_PARTICLES.map((p, idx) => (
-                    <motion.div
-                      key={`${p.id}-${splashBurstKey}`}
-                      initial={{ x: p.x * 1.6, y: p.y * 1.6, scale: 0.2, opacity: 0 }}
-                      animate={{ x: [p.x * 1.35, p.x * 0.95, p.x], y: [p.y * 1.35, p.y * 0.95, p.y], scale: [0.6, 1.15, 1], opacity: 0.9 }}
-                      transition={{ type: 'spring', stiffness: 260, damping: 24, delay: idx * 0.015 }}
-                      style={{
-                        width: p.size,
-                        height: p.size,
-                        backgroundColor: activeSplashColors[idx % activeSplashColors.length],
-                        borderRadius: p.type === 'drop' ? '50% 50% 50% 15%' : '9999px',
-                      }}
-                      className="absolute pointer-events-none"
-                    />
-                  ))}
-
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentFlavor.id}
-                      initial={{ opacity: 0, scale: 0.86, x: direction * 55 }}
-                      animate={{ opacity: 1, scale: [0.92, 1.04, 1], x: 0 }}
-                      exit={{ opacity: 0, scale: 0.88, x: direction * -55 }}
-                      transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-                    >
-                      <SundaeVisual flavor={currentFlavor} size="lg" />
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
+              {/* 中心圣代主舞台（轻量平滑过渡，不卡顿） */}
+              <div className="relative z-10 flex-1 flex items-center justify-center my-1">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`stage-${current.id}`}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.28, ease: 'easeOut' }}
+                  >
+                    <SundaeStage flavor={current} />
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
-              {/* 底部信息与切换栏 */}
-              <div className="relative z-20 grid grid-cols-1 md:grid-cols-12 items-end gap-5">
-                {/* 左下角详情 */}
-                <div className="md:col-span-4 space-y-2">
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl font-black">{currentFlavor.id}</span>
-                    <span className="text-xs px-2.5 py-1 rounded-full bg-white/15">{currentFlavor.subtitle}</span>
+              {/* 底部详情 + 8个口味圆标 + 左右箭头 */}
+              <div className="relative z-20 grid grid-cols-1 md:grid-cols-12 items-end gap-4">
+                <div className="md:col-span-4 space-y-1.5">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-2xl md:text-3xl font-black">{current.id}</span>
+                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-black/20">{current.subtitle}</span>
                   </div>
-                  <h1 className="text-2xl md:text-3xl font-extrabold">{currentFlavor.name}</h1>
-                  <p className="text-xs md:text-sm text-white/85 leading-relaxed">{currentFlavor.description}</p>
-                  <div className="pt-2 flex items-center gap-4">
-                    <span className="text-2xl font-black">¥ {currentFlavor.price}</span>
+                  <h1 className="text-2xl md:text-3xl font-extrabold">{current.name}</h1>
+                  <p className="text-xs md:text-sm text-white/85 leading-relaxed">{current.description}</p>
+                  <div className="pt-1.5 flex items-center gap-4">
+                    <span className="text-xl md:text-2xl font-black">¥ {current.price}</span>
                     <button
-                      onClick={() => handleAddToCart({ uid: currentFlavor.id, name: currentFlavor.name, price: currentFlavor.price, description: currentFlavor.subtitle, themeColor: currentFlavor.themeColor })}
-                      className="flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-neutral-900 font-bold text-sm shadow-xl active:scale-95 transition-transform"
+                      onClick={() => addItem({ uid: current.id, name: current.name, price: current.price, desc: current.subtitle, color: current.themeColor })}
+                      className="px-5 py-2.5 rounded-full bg-white text-neutral-900 font-bold text-xs md:text-sm shadow active:scale-95 transition-transform"
                     >
-                      <Icon name="plus" className="w-4 h-4" />
-                      <span>加入购物车</span>
+                      + 加入购物车
                     </button>
                   </div>
                 </div>
 
-                {/* 底部居中 Dock */}
+                {/* 底部8个圆形口味切换按钮（轻量色标，切换不卡） */}
                 <div className="md:col-span-5 flex justify-center order-first md:order-none">
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-black/25 backdrop-blur-xl border border-white/20 overflow-x-auto max-w-full">
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-black/25 border border-white/20 overflow-x-auto max-w-full">
                     {PRESET_FLAVORS.map((f, idx) => {
-                      const isSelected = idx === activeIndex;
+                      const active = idx === activeIndex;
                       return (
                         <button
                           key={f.id}
-                          onClick={() => handleSelectFlavor(idx)}
+                          onClick={() => switchFlavor(idx)}
                           style={{ backgroundColor: f.themeColor }}
-                          className={`relative flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-transform ${isSelected ? 'scale-115 ring-2 ring-white shadow-lg' : 'opacity-85'}`}
+                          className={`flex-shrink-0 w-9 h-9 md:w-10 md:h-10 rounded-full text-xs font-bold flex items-center justify-center transition-transform ${
+                            active ? 'scale-110 ring-2 ring-white shadow-md' : 'opacity-80'
+                          }`}
                         >
-                          <SundaeVisual flavor={f} size="sm" />
+                          {f.id}
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* 右下角箭头 */}
-                <div className="md:col-span-3 flex items-center justify-end gap-3">
-                  <button onClick={handlePrev} className="w-11 h-11 rounded-full bg-white/15 border border-white/25 flex items-center justify-center active:scale-90">
-                    <Icon name="left" className="w-5 h-5" />
+                {/* 右下角切换箭头 */}
+                <div className="md:col-span-3 flex items-center justify-end gap-2.5">
+                  <button
+                    onClick={prevFlavor}
+                    className="w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center active:scale-90"
+                  >
+                    ‹
                   </button>
-                  <button onClick={handleNext} className="w-11 h-11 rounded-full bg-white/15 border border-white/25 flex items-center justify-center active:scale-90">
-                    <Icon name="right" className="w-5 h-5" />
+                  <button
+                    onClick={nextFlavor}
+                    className="w-10 h-10 rounded-full bg-white/15 border border-white/25 flex items-center justify-center active:scale-90"
+                  >
+                    ›
                   </button>
                 </div>
               </div>
@@ -558,62 +436,53 @@
             /* 模式 B：DIY 定制工坊 */
             <div className="relative w-full min-h-screen bg-[#080808] flex flex-col">
               <header className="px-6 py-4 flex items-center justify-between border-b border-white/10">
-                <div className="flex items-center gap-3">
-                  <span className="text-xl font-bold">定制</span>
+                <div className="flex items-center gap-2.5">
+                  <span className="text-lg md:text-xl font-bold">定制</span>
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-300">CUSTOM STUDIO</span>
                 </div>
                 <button
                   onClick={() => setMode('showcase')}
-                  className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center active:scale-90"
+                  className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-lg active:scale-90"
                 >
-                  <Icon name="x" className="w-5 h-5" />
+                  ×
                 </button>
               </header>
 
               <div className="flex-1 grid grid-cols-1 lg:grid-cols-12">
-                {/* 左侧黑白渐进点亮预览 */}
-                <div className="lg:col-span-6 relative flex flex-col items-center justify-center p-6 border-b lg:border-b-0 lg:border-r border-white/10">
-                  <div className="relative flex items-center justify-center">
-                    {SPLASH_PARTICLES.map((p, idx) => (
-                      <motion.div
-                        key={`cp-${p.id}-${customSplashBurst}`}
-                        animate={{ x: p.x, y: p.y, scale: [1.25, 1], backgroundColor: activeSplashColors[idx % activeSplashColors.length] }}
-                        style={{ width: p.size, height: p.size, borderRadius: '9999px' }}
-                        className="absolute opacity-80 pointer-events-none"
-                      />
-                    ))}
-                    <SundaeVisual flavor={currentFlavor} isCustomMode={true} customSelections={customSelections} size="lg" />
-                  </div>
+                <div className="lg:col-span-6 flex items-center justify-center p-6 border-b lg:border-b-0 lg:border-r border-white/10">
+                  <SundaeStage flavor={current} isCustomMode={true} customSelections={customSelections} pulse={pulse} />
                 </div>
 
-                {/* 右侧6维度选项 */}
-                <div className="lg:col-span-6 p-6 md:px-10 flex flex-col justify-between">
-                  <div className="space-y-4">
+                <div className="lg:col-span-6 p-5 md:px-10 flex flex-col justify-between">
+                  <div className="space-y-3.5">
                     {CUSTOM_DIMENSIONS.map((dim) => {
-                      const selectedOpt = customSelections[dim.id];
+                      const picked = customSelections[dim.id];
                       return (
-                        <div key={dim.id} className="flex items-center justify-between gap-4 pb-3.5 border-b border-white/10">
+                        <div key={dim.id} className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
                           <div>
                             <div className="flex items-center gap-2">
-                              <h3 className="text-sm md:text-base font-bold">{dim.title}</h3>
-                              {selectedOpt && <span className="text-xs text-amber-400">{selectedOpt.name} (+¥{selectedOpt.price})</span>}
+                              <span className="text-sm font-bold">{dim.title}</span>
+                              {picked && <span className="text-xs text-amber-400">{picked.name} (+¥{picked.price})</span>}
                             </div>
                             <p className="text-xs text-neutral-400 mt-0.5">{dim.subtitle}</p>
                           </div>
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex items-center gap-2">
                             {dim.options.map((opt) => {
-                              const isChecked = selectedOpt?.id === opt.id;
+                              const selected = picked?.id === opt.id;
                               return (
                                 <button
                                   key={opt.id}
                                   onClick={() => {
                                     setCustomSelections((prev) => ({ ...prev, [dim.id]: prev[dim.id]?.id === opt.id ? null : opt }));
-                                    setCustomSplashBurst((p) => p + 1);
+                                    setPulse(true);
+                                    setTimeout(() => setPulse(false), 260);
                                   }}
                                   style={{ backgroundColor: opt.color }}
-                                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform ${isChecked ? 'scale-115 ring-2 ring-white' : ''}`}
+                                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-transform ${
+                                    selected ? 'scale-110 ring-2 ring-white' : ''
+                                  }`}
                                 >
-                                  {isChecked && <Icon name="check" className="w-4 h-4 text-black" />}
+                                  {selected ? '✓' : ''}
                                 </button>
                               );
                             })}
@@ -623,29 +492,27 @@
                     })}
                   </div>
 
-                  <div className="pt-6 flex items-center justify-between gap-4">
+                  <div className="pt-5 flex items-center justify-between gap-4">
                     <button
                       onClick={() => setCustomSelections({ base: null, fruit: null, sauce: null, crunch: null, topper: null, cream: null })}
-                      className="flex items-center gap-1.5 text-sm text-neutral-400"
+                      className="text-xs md:text-sm text-neutral-400 hover:text-white"
                     >
-                      <Icon name="reset" className="w-4 h-4" />
-                      <span>重置选择</span>
+                      重置选择
                     </button>
-
                     <button
                       onClick={() => {
                         const names = Object.values(customSelections).filter(Boolean).map((o) => o.name);
-                        handleAddToCart({
+                        addItem({
                           uid: `custom-${Date.now()}`,
                           name: '高定专属圣代',
-                          price: customTotalPrice,
-                          description: names.length ? names.join(' · ') : '经典纯享高脚杯圣代',
-                          themeColor: customSelections.base?.color || '#E87A90',
+                          price: customTotal,
+                          desc: names.length ? names.join(' · ') : '经典纯享高脚杯圣代',
+                          color: customSelections.base?.color || '#E87A90',
                         });
                       }}
-                      className="px-6 py-3 rounded-full bg-white text-black font-bold text-sm active:scale-95 transition-transform"
+                      className="px-6 py-3 rounded-full bg-white text-black font-bold text-xs md:text-sm active:scale-95 transition-transform"
                     >
-                      确认加入购物车（¥ {customTotalPrice}）
+                      确认加入购物车（¥ {customTotal}）
                     </button>
                   </div>
                 </div>
@@ -653,26 +520,25 @@
             </div>
           )}
 
-          {/* 购物车侧滑抽屉 */}
           {isCartOpen && (
-            <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm" onClick={() => setIsCartOpen(false)}>
+            <div className="fixed inset-0 z-50 flex justify-end bg-black/60" onClick={() => setIsCartOpen(false)}>
               <div className="w-full max-w-md bg-neutral-950 border-l border-white/15 p-6 flex flex-col justify-between" onClick={(e) => e.stopPropagation()}>
                 <div>
                   <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                    <h2 className="text-lg font-bold">冰激凌礼盒 ({totalCartCount})</h2>
-                    <button onClick={() => setIsCartOpen(false)} className="p-2"><Icon name="x" className="w-5 h-5" /></button>
+                    <h2 className="text-base font-bold">冰激凌礼盒 ({cartCount})</h2>
+                    <button onClick={() => setIsCartOpen(false)} className="text-lg px-2">×</button>
                   </div>
                   {cart.length === 0 ? (
-                    <p className="py-20 text-center text-neutral-400 text-sm">礼盒还是空的，快去挑选吧！</p>
+                    <p className="py-16 text-center text-neutral-400 text-sm">礼盒还是空的，快去挑选吧！</p>
                   ) : (
                     <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto">
                       {cart.map((item) => (
-                        <div key={item.uid} className="flex items-center justify-between p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                        <div key={item.uid} className="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
                           <div>
-                            <div className="font-bold text-sm">{item.name} × {item.quantity}</div>
-                            <div className="text-xs text-neutral-400 mt-0.5">{item.description}</div>
+                            <div className="font-bold text-sm">{item.name} × {item.qty}</div>
+                            <div className="text-xs text-neutral-400 mt-0.5">{item.desc}</div>
                           </div>
-                          <div className="font-bold">¥ {item.price * item.quantity}</div>
+                          <div className="font-bold text-sm">¥ {item.price * item.qty}</div>
                         </div>
                       ))}
                     </div>
@@ -680,12 +546,12 @@
                 </div>
                 {cart.length > 0 && (
                   <div className="pt-4 border-t border-white/10 space-y-3">
-                    <div className="flex justify-between font-bold text-lg">
+                    <div className="flex justify-between font-bold">
                       <span>合计</span>
-                      <span>¥ {totalCartPrice}</span>
+                      <span>¥ {cartSum}</span>
                     </div>
                     <button
-                      onClick={() => { setCart([]); setIsCartOpen(false); triggerToast('下单成功！'); }}
+                      onClick={() => { setCart([]); setIsCartOpen(false); showToast('下单成功！'); }}
                       className="w-full py-3 rounded-full bg-white text-black font-bold text-sm"
                     >
                       立即结算
@@ -695,12 +561,11 @@
               </div>
             </div>
           )}
-        </motion.div>
+        </div>
       );
     }
 
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   </script>
 </body>
 </html>
