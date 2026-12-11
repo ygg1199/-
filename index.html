@@ -37,13 +37,12 @@
     .opt-fade {
       transition: opacity 0.18s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
-    /* 商品色调：饱和度降低一点，明度高一点，不额外叠加白色块 */
+    /* 商品色调：饱和度降低一点，明度高一点 */
     .product-tone {
       filter: saturate(0.84) brightness(1.1) contrast(1.06);
     }
-    /* 四周飞溅小组件：颜色深一点、饱和度高一点 */
     .splash-tone {
-      filter: saturate(1.12) brightness(0.96) contrast(1.06);
+      filter: saturate(0.95) brightness(1.02) contrast(1.04);
     }
     /* 大圆形向四周模糊散开的柔和白光 */
     .sundae-circle-glow {
@@ -403,98 +402,98 @@
       return <span className="text-[10px] font-bold text-neutral-800/80">{label?.[0] || '✓'}</span>;
     }
 
-    // 四周飞溅小组件：稍微大一点点 + 颜色深一点、饱和度高一点，靠两侧外围不挡商品
+    // 四周飞溅小组件：保持原尺寸与外围位置，不放大、不挡商品
     function SplashProps({ flavor, dir = 1 }) {
       const c = flavor.colors;
-      const startX = dir * 56;
-      const overshootX = -dir * 20;
-      const exitX = -dir * 42;
+      const startX = dir * 52;
+      const overshootX = -dir * 18;
+      const exitX = -dir * 38;
 
       return (
         <div className="splash-tone pointer-events-none absolute inset-0 z-20 overflow-visible">
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: -14 }}
+            initial={{ opacity: 0, x: startX, y: -12 }}
             animate={{
-              opacity: 1,
+              opacity: 0.96,
               x: [startX, overshootX, 0],
-              y: [-14, 5, 0],
+              y: [-12, 4, 0],
             }}
             exit={{ opacity: 0, x: exitX, y: -10 }}
             transition={{ duration: 0.42, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-[12%] left-[1%] md:left-[-4%] w-14 h-14 md:w-16 md:h-16 drop-shadow"
+            className="absolute top-[14%] left-[2%] md:left-[-3%] w-11 h-11 md:w-12 md:h-12 drop-shadow"
           >
             <circle cx="32" cy="32" r="24" fill={c.wafer} />
-            <circle cx="24" cy="24" r="3.6" fill={c.sauce} opacity="0.78" />
-            <circle cx="39" cy="27" r="3.2" fill={c.sauce} opacity="0.78" />
-            <circle cx="29" cy="40" r="3.6" fill={c.sauce} opacity="0.78" />
+            <circle cx="24" cy="24" r="3.4" fill={c.sauce} opacity="0.72" />
+            <circle cx="39" cy="27" r="3" fill={c.sauce} opacity="0.72" />
+            <circle cx="29" cy="40" r="3.4" fill={c.sauce} opacity="0.72" />
           </motion.svg>
 
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: -16 }}
+            initial={{ opacity: 0, x: startX, y: -14 }}
             animate={{
-              opacity: 1,
+              opacity: 0.96,
               x: [startX, overshootX * 1.1, 0],
-              y: [-16, 5, 0],
+              y: [-14, 4, 0],
             }}
             exit={{ opacity: 0, x: exitX, y: -12 }}
             transition={{ duration: 0.44, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-[14%] right-[1%] md:right-[-4%] w-14 h-14 md:w-16 md:h-16 drop-shadow"
+            className="absolute top-[16%] right-[2%] md:right-[-3%] w-11 h-11 md:w-12 md:h-12 drop-shadow"
           >
             {flavor.accent === 'blueberry' ? (
               <>
                 <circle cx="32" cy="35" r="20" fill={c.fruit} />
-                <path d="M25 18 L32 24 L39 18 L36 13 L28 13 Z" fill="#5A9670" />
+                <path d="M25 18 L32 24 L39 18 L36 13 L28 13 Z" fill="#639E78" />
                 <circle cx="26" cy="29" r="3" fill="#FFFFFF" opacity="0.35" />
               </>
             ) : flavor.accent === 'mango' || flavor.accent === 'peach' ? (
               <>
                 <ellipse cx="33" cy="35" rx="20" ry="16" transform="rotate(-18 33 35)" fill={c.fruit} />
-                <path d="M40 16 Q50 14 53 23 Q44 25 40 16 Z" fill="#5A9670" />
+                <path d="M40 16 Q50 14 53 23 Q44 25 40 16 Z" fill="#639E78" />
               </>
             ) : (
               <>
                 <path d="M32 54 C16 42, 14 24, 24 18 C29 15, 35 15, 40 18 C50 24, 48 42, 32 54 Z" fill={c.fruit} />
-                <path d="M22 18 L32 23 L42 18 L36 12 L28 12 Z" fill="#5A9670" />
-                <circle cx="27" cy="30" r="1.7" fill="#FFF7CC" />
-                <circle cx="37" cy="32" r="1.7" fill="#FFF7CC" />
-                <circle cx="32" cy="40" r="1.7" fill="#FFF7CC" />
+                <path d="M22 18 L32 23 L42 18 L36 12 L28 12 Z" fill="#639E78" />
+                <circle cx="27" cy="30" r="1.6" fill="#FFF7CC" />
+                <circle cx="37" cy="32" r="1.6" fill="#FFF7CC" />
+                <circle cx="32" cy="40" r="1.6" fill="#FFF7CC" />
               </>
             )}
           </motion.svg>
 
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: 14 }}
+            initial={{ opacity: 0, x: startX, y: 12 }}
             animate={{
-              opacity: 1,
+              opacity: 0.94,
               x: [startX, overshootX * 1.15, 0],
-              y: [14, -5, 0],
+              y: [12, -4, 0],
             }}
             exit={{ opacity: 0, x: exitX, y: 12 }}
             transition={{ duration: 0.43, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-[17%] left-[0.5%] md:left-[-4.5%] w-13 h-13 md:w-15 md:h-15 drop-shadow"
+            className="absolute bottom-[18%] left-[1%] md:left-[-4%] w-10 h-10 md:w-11 md:h-11 drop-shadow"
           >
             <path d="M32 10 C42 26, 50 34, 46 45 C43 52, 21 52, 18 45 C14 34, 22 26, 32 10 Z" fill={c.sauce} />
-            <circle cx="26" cy="38" r="3" fill="#FFFFFF" opacity="0.35" />
+            <circle cx="26" cy="38" r="2.8" fill="#FFFFFF" opacity="0.35" />
           </motion.svg>
 
           <motion.svg
             viewBox="0 0 64 64"
-            initial={{ opacity: 0, x: startX, y: 16 }}
+            initial={{ opacity: 0, x: startX, y: 14 }}
             animate={{
-              opacity: 1,
+              opacity: 0.94,
               x: [startX, overshootX * 1.15, 0],
-              y: [16, -5, 0],
+              y: [14, -4, 0],
             }}
             exit={{ opacity: 0, x: exitX, y: 12 }}
             transition={{ duration: 0.44, times: [0, 0.72, 1], ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-[16%] right-[0.5%] md:right-[-4.5%] w-13 h-13 md:w-15 md:h-15 drop-shadow"
+            className="absolute bottom-[17%] right-[1%] md:right-[-4%] w-10 h-10 md:w-11 md:h-11 drop-shadow"
           >
             <circle cx="26" cy="34" r="11" fill={c.fruit} />
-            <circle cx="43" cy="24" r="6.8" fill={c.macaron} />
-            <circle cx="41" cy="43" r="4.8" fill="#F5EFE6" />
+            <circle cx="43" cy="24" r="6.5" fill={c.macaron} />
+            <circle cx="41" cy="43" r="4.5" fill="#F5EFE6" />
           </motion.svg>
         </div>
       );
