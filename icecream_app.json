@@ -1,0 +1,57 @@
+{
+  "app": {
+    "id": "scoop_ice_cream",
+    "name": "SCOOP 冰淇淋",
+    "description": "可自定义口味、冰淇淋球、酱汁、奶油、配料和杯型的冰淇淋点单应用",
+    "platforms": ["iOS", "Android"],
+    "framework": "Flutter",
+    "language": "zh-CN",
+    "ipa_url": "占位，之后替换",
+    "android_apk_url": "占位，之后替换",
+    "theme": {
+      "style": "minimal_modern",
+      "background": "#FFF9F3",
+      "primary": "#332D29",
+      "surface": "#FFFFFF",
+      "corner_radius": 20,
+      "font": "Roboto"
+    },
+    "navigation": [
+      {"id": "home", "label": "首页", "icon": "home"},
+      {"id": "customize", "label": "定制", "icon": "icecream"},
+      {"id": "cart", "label": "购物车", "icon": "shopping_bag"},
+      {"id": "checkout", "label": "结算", "icon": "receipt"}
+    ],
+    "home": {
+      "greeting": "今天，来点甜的。",
+      "title": "把喜欢的味道，装进一杯小小的快乐。",
+      "featured_flavor_id": "pistachio_sea_salt",
+      "primary_action": {"label": "开始定制", "target": "customize"}
+    },
+    "customize": {
+      "title": "定制你的冰淇淋",
+      "show_live_preview": true,
+      "preview_updates_on_selection": true,
+      "selection_groups": ["flavor", "scoops", "sauce", "cream", "topping", "container"],
+      "primary_action": {"label": "加入购物车", "target": "cart"}
+    },
+    "cart": {
+      "title": "购物车",
+      "supports_remove_item": true,
+      "shows_subtotal": true,
+      "primary_action": {"label": "去结算", "target": "checkout"}
+    },
+    "checkout": {
+      "title": "确认订单",
+      "fulfillment_methods": ["到店自取", "门店配送(演示)"],
+      "payment_mode": "demo_only",
+      "primary_action": {"label": "提交订单(演示)", "target": "order_success"}
+    },
+    "flavors": [
+      {"id": "pistachio_sea_salt", "name": "开心果海盐", "color": "#B8C99A", "description": "清新坚果香，微咸回甘"},
+      {"id": "raspberry_vanilla", "name": "树莓香草", "color": "#E9A0AC", "description": "酸甜树莓与柔滑香草"},
+      {"id": "dark_chocolate_hazelnut", "name": "黑巧榛子", "color": "#765044", "description": "浓郁黑巧，烘烤榛子香"},
+      {"id": "mango_passfruit", "name": "芒果百香果", "color": "#F5C66B", "description": "热带果香，明亮酸甜"}
+    ]
+  }
+}
