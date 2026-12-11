@@ -12,8 +12,14 @@
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background-color: #080808; overflow-x: hidden; }
-    .bg-smooth { transition: background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-    .stage-filter { transition: filter 0.38s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bg-smooth { transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .stage-filter { transition: filter 0.42s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sundae-soft-glow {
+      background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.11) 38%, rgba(255, 255, 255, 0) 72%);
+    }
+    .custom-soft-glow {
+      background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 42%, rgba(255, 255, 255, 0) 74%);
+    }
   </style>
 </head>
 <body>
@@ -199,22 +205,29 @@
         <div
           style={{
             filter: customFilter,
-            transform: pulse ? 'scale(1.035)' : 'scale(1)',
+            transform: pulse ? 'scale(1.04)' : 'scale(1)',
           }}
-          className="stage-filter relative w-[270px] h-[345px] md:w-[350px] md:h-[430px] flex items-center justify-center select-none"
+          className="stage-filter relative w-[290px] h-[365px] md:w-[380px] md:h-[450px] flex items-center justify-center select-none"
         >
+          {/* 餐品后方淡淡的白光背光 */}
+          <div
+            className={`pointer-events-none absolute inset-[-18%] rounded-full blur-2xl ${
+              isCustomMode ? 'custom-soft-glow' : 'sundae-soft-glow'
+            }`}
+          />
+
           {!imgFailed && flavor.imageUrl && (
             <img
               src={flavor.imageUrl}
               alt={flavor.name}
               loading="eager"
               onError={() => setImgFailed(true)}
-              className="w-full h-full object-contain drop-shadow-[0_20px_28px_rgba(0,0,0,0.3)]"
+              className="relative z-10 w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.28)]"
             />
           )}
 
           {imgFailed && (
-            <svg viewBox="0 0 320 420" className="w-full h-full overflow-visible">
+            <svg viewBox="0 0 320 420" className="relative z-10 w-full h-full overflow-visible">
               <defs>
                 <clipPath id={`clip-${flavor.id}`}>
                   <path d="M 78 165 C 78 245, 118 275, 160 275 C 202 275, 242 245, 242 165 Z" />
@@ -318,7 +331,6 @@
                 transition={{ duration: 0.25 }}
                 className="relative w-full min-h-screen flex flex-col justify-between p-5 md:px-10 md:py-7 overflow-hidden"
               >
-                {/* 顶部导航 */}
                 <header className="relative z-20 flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center font-bold">
@@ -352,13 +364,13 @@
                   </div>
                 </header>
 
-                {/* 巨幅背景水印字联动切换 */}
+                {/* 巨幅背景水印字 */}
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`wm-${current.id}`}
-                      initial={{ opacity: 0, y: direction * 18, scale: 0.98 }}
-                      animate={{ opacity: 0.13, y: -16, scale: 1 }}
+                      initial={{ opacity: 0, y: direction * 20, scale: 0.98 }}
+                      animate={{ opacity: 0.14, y: -14, scale: 1 }}
                       exit={{ opacity: 0, y: -direction * 24, scale: 1.02 }}
                       transition={{ duration: 0.36, ease: 'easeOut' }}
                       className="whitespace-nowrap text-center"
@@ -369,29 +381,29 @@
                   </AnimatePresence>
                 </div>
 
-                {/* 中央圣代主舞台（交叉淡入淡出 + 轻微缩放/位移营造飞溅感） */}
+                {/* 中央圣代 + 后方淡淡白光 */}
                 <div className="relative z-10 flex-1 flex items-center justify-center my-1">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`stage-${current.id}`}
-                      initial={{ opacity: 0, scale: 0.92, x: direction * 24 }}
+                      initial={{ opacity: 0, scale: 0.91, x: direction * 26 }}
                       animate={{ opacity: 1, scale: 1, x: 0 }}
-                      exit={{ opacity: 0, scale: 1.04, x: -direction * 24 }}
-                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      exit={{ opacity: 0, scale: 1.04, x: -direction * 26 }}
+                      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <SundaeCenter flavor={current} />
                     </motion.div>
                   </AnimatePresence>
                 </div>
 
-                {/* 左下角信息联动 + 底部圆形缩略图 + 右侧上下/左右切换箭头 */}
+                {/* 左下角信息联动 + 底部圆形缩略图 + 右侧上下切换箭头 */}
                 <div className="relative z-20 grid grid-cols-1 md:grid-cols-12 items-end gap-4">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`info-${current.id}`}
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
+                      exit={{ opacity: 0, y: -12 }}
                       transition={{ duration: 0.25 }}
                       className="md:col-span-4 space-y-1.5"
                     >
@@ -413,7 +425,6 @@
                     </motion.div>
                   </AnimatePresence>
 
-                  {/* 底部圆形缩略图栏 */}
                   <div className="md:col-span-5 flex justify-center order-first md:order-none">
                     <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-black/25 border border-white/20 overflow-x-auto max-w-full">
                       {PRESET_FLAVORS.map((f, idx) => {
@@ -434,7 +445,6 @@
                     </div>
                   </div>
 
-                  {/* 切换箭头 */}
                   <div className="md:col-span-3 flex items-center justify-end gap-2.5">
                     <button
                       onClick={prevFlavor}
@@ -454,7 +464,6 @@
                 </div>
               </motion.div>
             ) : (
-              /* 定制/配比视图 */
               <motion.div
                 key="custom-view"
                 initial={{ opacity: 0 }}
@@ -465,7 +474,7 @@
               >
                 <header className="px-6 py-4 flex items-center justify-between border-b border-white/10">
                   <div className="flex items-center gap-2.5">
-                    <span className="text-lg md:text-xl font-bold">定制</span>
+                    <span className="text-lg md:text-xl font-bold">配比 / 定制</span>
                     <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-neutral-300">CUSTOM STUDIO</span>
                   </div>
                   <button
@@ -482,7 +491,7 @@
                   </div>
 
                   <motion.div
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={{ opacity: 0, x: 22 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.28 }}
                     className="lg:col-span-6 p-5 md:px-10 flex flex-col justify-between"
