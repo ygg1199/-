@@ -37,19 +37,12 @@
     .opt-fade {
       transition: opacity 0.18s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
+    /* 商品色调：饱和度降低一点，明度高一点 */
     .product-tone {
-      filter: saturate(0.92) brightness(1.05) contrast(1.08);
+      filter: saturate(0.84) brightness(1.1) contrast(1.06);
     }
     .splash-tone {
       filter: saturate(0.72) brightness(1.14) contrast(1.04);
-    }
-    .bottom-white-sweep {
-      background: linear-gradient(
-        to top,
-        rgba(255, 255, 255, 0.56) 0%,
-        rgba(255, 255, 255, 0.26) 28%,
-        rgba(255, 255, 255, 0) 68%
-      );
     }
     /* 大圆形向四周模糊散开的柔和白光 */
     .sundae-circle-glow {
@@ -409,7 +402,6 @@
       return <span className="text-[10px] font-bold text-neutral-800/80">{label?.[0] || '✓'}</span>;
     }
 
-    // 飞溅小组件：保持在两侧外围位置不挡商品，低饱和高明度 + 单次位置弹性回弹
     function SplashProps({ flavor, dir = 1 }) {
       const c = flavor.colors;
       const startX = dir * 56;
@@ -688,25 +680,52 @@
           <div className="sundae-circle-glow pointer-events-none absolute" />
           <SplashProps flavor={flavor} dir={dir} />
 
-          <div className="relative z-10 w-full h-full flex items-center justify-center overflow-hidden">
+          {/* 锁定透明度的商品层：内部叠加底部渐变淡白，且严格按商品自身轮廓裁剪蒙版 */}
+          <div className="relative z-10 w-full h-full flex items-center justify-center drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)] pointer-events-none">
             {!isFailed && flavor.imageUrl && (
-              <img
-                src={flavor.imageUrl}
-                alt={flavor.name}
-                loading="eager"
-                decoding="sync"
-                draggable="false"
-                onError={() => onImgError(flavor.id)}
-                className="product-tone w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.22)] pointer-events-none"
-              />
+              <div
+                style={{
+                  WebkitMaskImage: `url(${flavor.imageUrl})`,
+                  maskImage: `url(${flavor.imageUrl})`,
+                  WebkitMaskSize: 'contain',
+                  maskSize: 'contain',
+                  WebkitMaskRepeat: 'no-repeat',
+                  maskRepeat: 'no-repeat',
+                  WebkitMaskPosition: 'center',
+                  maskPosition: 'center',
+                }}
+                className="relative w-full h-full flex items-center justify-center"
+              >
+                <img
+                  src={flavor.imageUrl}
+                  alt={flavor.name}
+                  loading="eager"
+                  decoding="sync"
+                  draggable="false"
+                  onError={() => onImgError(flavor.id)}
+                  className="product-tone w-full h-full object-contain"
+                />
+                {/* 锁定透明度后的底部渐变淡白色 */}
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(to top, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.24) 24%, rgba(255, 255, 255, 0) 48%)',
+                  }}
+                  className="pointer-events-none absolute inset-0"
+                />
+              </div>
             )}
 
             {isFailed && (
-              <svg viewBox="0 0 320 420" className="product-tone w-full h-full overflow-visible pointer-events-none">
+              <svg viewBox="0 0 320 420" className="product-tone w-full h-full overflow-visible">
                 <defs>
                   <clipPath id={`clip-${flavor.id}`}>
                     <path d="M 78 165 C 78 245, 118 275, 160 275 C 202 275, 242 245, 242 165 Z" />
                   </clipPath>
+                  <linearGradient id={`bottom-fade-${flavor.id}`} x1="0" y1="1" x2="0" y2="0.45">
+                    <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.6" />
+                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                  </linearGradient>
                 </defs>
                 <ellipse cx="160" cy="390" rx="54" ry="10" fill="#FFFFFF" fillOpacity="0.55" />
                 <path d="M 152 273 L 150 388 L 170 388 L 168 273 Z" fill="#FFFFFF" fillOpacity="0.35" />
@@ -728,10 +747,9 @@
                 <circle cx="160" cy="82" r="11" fill={c.fruit} />
                 <circle cx="114" cy="138" r="12" fill={c.fruit} />
                 <path d="M 78 165 C 78 245, 118 275, 160 275 C 202 275, 242 245, 242 165 Z" fill="#FFFFFF" fillOpacity="0.14" stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="2.5" />
+                <rect x="0" y="160" width="320" height="260" fill={`url(#bottom-fade-${flavor.id})`} />
               </svg>
             )}
-
-            <div className="bottom-white-sweep pointer-events-none absolute inset-x-0 bottom-0 h-[34%]" />
           </div>
         </div>
       );
